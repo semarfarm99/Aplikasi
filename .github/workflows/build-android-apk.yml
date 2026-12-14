@@ -1,0 +1,60 @@
+name: Build SEMARfarm Android APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+    inputs:
+      vercel_url:
+        description: "Alamat hosting SEMARfarm (https://...)"
+        required: false
+        default: "https://semarfarm.vercel.app"
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Prepare Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Tambahkan secret GOOGLE_SERVICES_JSON dari file google-services.json Android Firebase."
+            exit 1
+          fi
+          printf '%s\n' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python - <<'PY'
+          import json
+          p=json.load(open('android/app/google-services.json'))
+          app=p['client'][0]['client_info']['android_client_info']['package_name']
+          if app != 'com.semarfarm.mobile':
+              raise SystemExit('Package Firebase harus com.semarfarm.mobile, ditemukan: '+app)
+          PY
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon -PappUrl="${{ inputs.vercel_url || 'https://semarfarm.vercel.app' }}"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SEMARfarm-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

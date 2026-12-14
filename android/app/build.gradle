@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+def appUrl=(project.findProperty("appUrl") ?: "https://semarfarm.vercel.app").toString()
+def escapedAppUrl=appUrl.replace("\\","\\\\").replace('"','\\"')
+
+android {
+    namespace 'com.semarfarm.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.semarfarm.mobile'
+        minSdk 23
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+        buildConfigField 'String','APP_URL','"'+escapedAppUrl+'"'
+    }
+    buildFeatures { buildConfig true }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:34.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'androidx.core:core:1.15.0'
+}

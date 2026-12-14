@@ -1,0 +1,31 @@
+SEMARfarm Android Native FCM setup
+
+The native Android push code is connected to the existing SEMARfarm Firebase project (project ID: semarapp99) and Cloudflare Worker. Do not upload service-account credentials to this repository.
+
+One-time Firebase setup:
+1. Open Firebase Console and select project semarapp99.
+2. Project settings > Your apps > Add app > Android.
+3. Android package name must be exactly: com.semarfarm.mobile
+4. Register the app (SHA fingerprints are not required for basic FCM token registration).
+5. Download google-services.json.
+
+Add the file as a private GitHub Actions secret (no need to commit it):
+1. Open repository Settings > Secrets and variables > Actions > New repository secret.
+2. Name: GOOGLE_SERVICES_JSON
+3. Paste the entire contents of google-services.json into Secret.
+4. Save.
+
+Then build:
+Actions > Build SEMARfarm Android APK > Run workflow.
+Enter the current Vercel URL: https://semarfarm.vercel.app
+If the actual app uses a different Vercel domain, enter that exact live domain instead.
+
+The APK workflow writes the secret into the runner only during the build; the JSON is not committed or included as a source file in the repository.
+
+After installing the new APK:
+- Open SEMARfarm and sign in using the real SEMARfarm account.
+- Sidebar > Notifikasi > Aktifkan notifikasi; allow Android notification permission.
+- Diagnostics should show FCM native token present and token registered.
+- Use the local test button first; then test an actual server notification from the owner.
+
+The current Cloudflare Worker already uses Firebase Cloud Messaging HTTP v1 and reads recipient tokens from farms/semarfarm-main/pushTokens, so native FCM tokens use the existing delivery route.
