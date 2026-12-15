@@ -47,7 +47,7 @@ async function verifyIdToken(header) {
       payload.iss !== "https://securetoken.google.com/" + PROJECT ||
       !Number.isFinite(payload.exp) || payload.exp <= now ||
       !Number.isFinite(payload.iat) || payload.iat > now + 60 ||
-      !payload.sub || payload.sub !== payload.user_id && payload.user_id != null) {
+      !payload.sub || typeof payload.sub !== "string" || !payload.sub) {
     throw new Error("Token ditolak");
   }
   return payload.sub;
@@ -94,14 +94,15 @@ async function firestoreGet(url, accessToken) {
   return data;
 }
 async function requireActiveMember(uid, accessToken) {
-  if (uid === OWNER_UID) return { role: "owner", status: "active" };
+  if (uid === OWNER_UID) return { role: "owner", status: "active", assignedBlock: null };
   const doc = await firestoreGet(farmUrl + "/members/" + encodeURIComponent(uid), accessToken);
   if (!doc) return null;
   const fields = doc.fields || {};
   const status = fields.status?.stringValue || "";
   const role = fields.role?.stringValue || "";
-  if (status !== "active" || !["operator", "viewer"].includes(role)) return null;
-  return { role, status };
+  const assignedBlock = fields.assignedBlock?.stringValue || "";
+  if (status !== "active" || !["operator", "viewer"].includes(role) || !/^[A-Z]$/.test(assignedBlock)) return null;
+  return { role, status, assignedBlock };
 }
 async function listTokens(accessToken) {
   const items = [];
@@ -192,10 +193,10 @@ export default {
       if (!validObject(body)) return json({ error: "Payload tidak valid" }, 400);
 
       if (url.pathname === "/notify-log") {
-        if (member.role !== "owner" || uid !== OWNER_UID) return json({ error: "Hanya owner yang dapat mengirim notifikasi catatan" }, 403);
+        if (!["owner", "operator"].includes(member.role)) return json({ error: "Viewer tidak dapat mengirim notifikasi catatan" }, 403);
         const title = clip(body.title, 80), messageBody = clip(body.body, 200);
         if (!title || !messageBody) return json({ error: "Judul dan isi notifikasi wajib diisi" }, 400);
-        return json(await deliver(env, device => device.uid === OWNER_UID, {
+        return json(await deliver(env, device => device.uid === OWNER_UID && uid !== OWNER_UID, {
           title, body: messageBody, tag: "log-" + Date.now(), url: "/"
         }));
       }
