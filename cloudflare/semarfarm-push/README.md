@@ -1,24 +1,27 @@
 # SEMARfarm Push Worker
 
-This folder contains a source snapshot retrieved from the deployed Cloudflare Worker `semarfarm-push` on 2026-12-16.
+This folder contains a production source snapshot and a hardened candidate for the Cloudflare Worker `semarfarm-push`.
 
-## Snapshot details
+## Production snapshot
 
-- Deployed Worker: `semarfarm-push`
-- Captured deployment version: 24
-- Active version at capture: 100% traffic
+- Worker: `semarfarm-push`
+- Production version inspected: 24
+- Production traffic: 100% on version 24 at audit time
 - Main module: `worker.js`
-- Cloudflare secret binding: `FIREBASE_SERVICE_ACCOUNT_JSON`
+- Required secret binding: `FIREBASE_SERVICE_ACCOUNT_JSON`
 - Firebase project: `semarapp99`
-- Firestore collection: `farms/semarfarm-main/pushTokens`
+- Firestore farm: `farms/semarfarm-main`
+- Push token collection: `farms/semarfarm-main/pushTokens`
 
 ## Files
 
-- `worker.js`: readable formatting of the retrieved deployed source.
-- `SECURITY-NOTES.md`: audit findings and required remediation.
+- `worker.js`: hardened candidate source. It is not yet deployed.
+- `SECURITY-NOTES.md`: production findings, candidate changes, and remaining work.
 
-## Important
+## Deployment warning
 
-This is a backup for traceability and recovery. It is NOT a recommendation to redeploy the snapshot as-is. The deployed code has authorization weaknesses documented in `SECURITY-NOTES.md`.
+Do not assume the GitHub candidate is running in production. The active Worker was still version 24 during the audit. Keep that version available for rollback and do not replace production until rate limiting, origin policy, IAM/Firestore review, and preview tests are complete.
 
-Never store Firebase service-account JSON, private keys, OAuth tokens, or real FCM device tokens in this repository. Keep the service account as a Cloudflare Worker Secret.
+## Secrets
+
+Never store Firebase service-account JSON, private keys, OAuth tokens, or real FCM device tokens in this repository. The service account must remain in the Cloudflare Worker Secret binding `FIREBASE_SERVICE_ACCOUNT_JSON`.
