@@ -47,7 +47,7 @@ async function verifyIdToken(header) {
       payload.iss !== "https://securetoken.google.com/" + PROJECT ||
       !Number.isFinite(payload.exp) || payload.exp <= now ||
       !Number.isFinite(payload.iat) || payload.iat > now + 60 ||
-      !payload.sub || typeof payload.sub !== "string" || !payload.sub) {
+      typeof payload.sub !== "string" || !payload.sub) {
     throw new Error("Token ditolak");
   }
   return payload.sub;
@@ -170,7 +170,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: CORS });
     if (request.method !== "POST") return json({ ok: true, service: "semarfarm-push" });
     const origin = request.headers.get("Origin");
-    if (origin && !/^https:\/\/(semarfarm\.vercel\.app|[a-z0-9-]+-semarfarm[^.]*\.vercel\.app)$/i.test(origin)) {
+    if (origin && !/^https:\/\/(semarfarm\.vercel\.app|[a-z0-9-]+-semarfarm[^.]*\.vercel\.app|[a-z0-9-]+\.vercel\.app)$/i.test(origin)) {
       return json({ error: "Origin tidak diizinkan" }, 403);
     }
     let uid;
