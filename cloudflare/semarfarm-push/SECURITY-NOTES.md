@@ -35,7 +35,7 @@ The candidate `worker.js` now:
 - Removes a token only when FCM explicitly reports `UNREGISTERED`.
 - Returns generic internal errors rather than raw upstream details.
 
-## Remaining work before production deployment
+## Deployment and smoke-test status (2026-12-16)\n\n- Hardened candidate deployed to Cloudflare Worker version 25: `e93989c9-01fb-40d2-b3f5-a57a6d2fd790`.\n- Deployment ID: `6a8a0296-04a6-4570-bd23-c7317ec3b330`.\n- Cloudflare reports 100% production traffic on version 25.\n- The `FIREBASE_SERVICE_ACCOUNT_JSON` secret binding is present on version 25; the secret value was not accessed.\n- Production workers.dev GET health smoke test returned HTTP 200 and `ok: true`. The version-specific preview GET health smoke test also returned HTTP 200.\n- Authenticated POST, role-denial, malformed-body, rate-limit, Firestore recipient filtering, and real FCM delivery tests were not run in this environment. No test notification was sent.\n\n## Remaining hardening and verification work
 
 1. Add durable rate limiting / per-UID quotas. The current concurrency cap is not a rate limit.
 2. Confirm the production frontend origin and replace wildcard CORS with an exact allowlist if compatible with all intended app environments.
