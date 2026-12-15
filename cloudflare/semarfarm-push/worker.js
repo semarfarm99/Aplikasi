@@ -414,7 +414,6 @@ export default {
         }
         return json(await deliver(
           env,
-          uid,
           device => device.uid !== uid,
           { title, body: messageBody, tag: "chat-" + Date.now(), url: "/" }
         ));
@@ -428,7 +427,6 @@ export default {
         if (!messageBody) return json({ error: "Pesan kosong" }, 400);
         return json(await deliver(
           env,
-          uid,
           device => device.uid !== OWNER_UID,
           {
             title: "Pengingat dari Owner",
