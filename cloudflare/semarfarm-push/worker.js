@@ -216,11 +216,15 @@ async function listTokens(accessToken) {
 }
 
 async function deleteToken(accessToken, id) {
-  const response = await fetch(
-    farmUrl + "/pushTokens/" + encodeURIComponent(id),
-    { method: "DELETE", headers: { Authorization: "Bearer " + accessToken } }
-  );
-  return response.ok || response.status === 404;
+  try {
+    const response = await fetch(
+      farmUrl + "/pushTokens/" + encodeURIComponent(id),
+      { method: "DELETE", headers: { Authorization: "Bearer " + accessToken } }
+    );
+    return response.ok || response.status === 404;
+  } catch (_) {
+    return false;
+  }
 }
 
 async function mapWithLimit(items, limit, callback) {
@@ -237,7 +241,7 @@ async function mapWithLimit(items, limit, callback) {
   return results;
 }
 
-async function deliver(env, callerUid, predicate, message) {
+async function deliver(env, predicate, message) {
   const accessToken = await serviceToken(env);
   const all = await listTokens(accessToken);
   const candidates = all.filter(predicate);
@@ -397,7 +401,6 @@ export default {
         }
         return json(await deliver(
           env,
-          uid,
           device => device.uid === OWNER_UID && uid !== OWNER_UID,
           { title, body: messageBody, tag: "log-" + Date.now(), url: "/" }
         ));
