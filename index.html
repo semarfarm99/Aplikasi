@@ -1550,8 +1550,10 @@ function collectOps(session, state) {
   return ops;
 }
 async function flushSync(session) {
-  if (syncSession !== session || !session.ready || !session.pending.length) return false;
+  if (syncSession !== session || !session.ready || !session.pending.length || session.flushing) return false;
+  session.flushing = true;
   const ops = session.pending.splice(0);
+  let failed = false;
   try {
     const commits = [];
     for (let i = 0; i < ops.length; i += 400) {
@@ -1560,13 +1562,23 @@ async function flushSync(session) {
         : op.options ? batch.set(op.ref, op.data, op.options) : batch.set(op.ref, op.data));
       commits.push(batch.commit());
     }
-    if (!navigator.onLine) window.notify?.("Tanpa sinyal: tersimpan di HP, dikirim saat tersambung.");
     await Promise.all(commits);
     return true;
   } catch (error) {
+    // Jangan buang antrean: base sudah diperbarui saat collectOps(), sehingga
+    // tanpa requeue perubahan gagal tidak akan terdeteksi lagi pada save berikutnya.
+    failed = true;
+    session.pending.unshift(...ops);
     console.error("SEMARfarm cloud save:", error);
-    window.notify?.("Gagal menyimpan ke Firebase: " + (error.code || error.message));
+    window.notify?.("Sinkronisasi gagal; perubahan tetap dalam antrean HP: " + (error.code || error.message));
     return false;
+  } finally {
+    session.flushing = false;
+    // Jika ada perubahan baru saat batch sebelumnya berjalan, lanjutkan setelahnya.
+    if (!failed && syncSession === session && session.pending.length) {
+      clearTimeout(session.timer);
+      session.timer = setTimeout(() => flushSync(session), 0);
+    }
   }
 }
 function queueSync(state) {
@@ -1576,6 +1588,12 @@ function queueSync(state) {
   clearTimeout(session.timer);
   session.timer = setTimeout(() => flushSync(session), 0);
 }
+window.addEventListener("online", () => {
+  const session = syncSession;
+  if (!session || !session.ready || !session.pending.length || session.flushing) return;
+  clearTimeout(session.timer);
+  session.timer = setTimeout(() => flushSync(session), 250);
+});
 window.SEMARFARM_FIRESTORE_SYNC = { queue:queueSync };
 window.SEMARFARM_FIRESTORE_SYNC_MEMBER = { queue:queueSync };
 
