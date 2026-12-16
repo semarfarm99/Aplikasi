@@ -917,6 +917,63 @@ html,body{overscroll-behavior:none;overflow-x:clip;touch-action:pan-x pan-y}
 .hm-bars em.now{background:var(--orange,#ff8a3d)}
 .hm-foot small{min-width:0;font-size:10px;line-height:1.3;color:var(--muted,#84a0ab);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+
+<style id="task-button-interaction-fix">
+/* Interaksi khusus menu Tugas: sentuhan tidak menggeser layout/halaman. */
+.tk-seg button,.tk-bh,.tk-row .check,.tk-bell,.tk-row .more,.tp-row{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+}
+.tk-seg button,.tk-bh,.tk-row .check,.tk-bell,.tk-row .more{
+  position:relative;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease,filter .16s ease;
+}
+.tk-seg button:active,.tk-bh:active,.tk-row .check:active,.tk-bell:active,.tk-row .more:active{
+  transform:none!important;
+  filter:brightness(1.12);
+  box-shadow:inset 0 0 0 1px #f28b4555,0 2px 10px #0003;
+}
+.tk-seg button:focus-visible,.tk-bh:focus-visible,.tk-row .check:focus-visible,.tk-bell:focus-visible,.tk-row .more:focus-visible,.tp-row:focus-visible{
+  outline:2px solid var(--orange,#f28b45);outline-offset:3px;
+}
+.tk-bh{min-height:58px;cursor:pointer;}
+.tk-seg button{min-height:42px;}
+.tk-row .check{width:30px;height:30px;min-width:30px;min-height:30px;cursor:pointer;}
+.tk-row .tk-bell,.tk-row .more{min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-row{min-height:58px;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.tp-row:active{background:#f28b4510;border-color:#f28b4560;}
+@media(prefers-reduced-motion:reduce){
+  .tk-seg button,.tk-bh,.tk-row .check,.tk-bell,.tk-row .more,.tp-row{transition:none!important;}
+}
+</style>
+
+<style id="petugas-portal-refresh">
+.tp-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px;padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#202a34,#151d25)}
+.tp-welcome-copy{min-width:0}.tp-welcome-copy>span,.tp-block-chip small,.tp-summary-main>small{display:block;font-size:10px;letter-spacing:1.1px;font-weight:800;color:var(--muted)}
+.tp-welcome-copy h2{font-size:21px;line-height:1.2;margin:7px 0 5px;color:var(--text)}
+.tp-welcome-copy p{font-size:12px;line-height:1.45;color:var(--muted);margin:0;max-width:260px}
+.tp-block-chip{flex:none;min-width:74px;padding:10px;border-radius:15px;background:#f28b4518;border:1px solid #f28b454d;text-align:center}
+.tp-block-chip b{display:block;font-size:28px;line-height:1.15;color:#f28b45;margin-top:4px}
+.tp-summary{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--card, #182129);margin-bottom:20px}
+.tp-summary-main strong{display:block;font-size:34px;line-height:1.2;margin:5px 0}.tp-summary-main strong span{font-size:15px;color:var(--muted);font-weight:600}
+.tp-progress-track{height:7px;border-radius:99px;background:#ffffff16;overflow:hidden;margin:8px 0}.tp-progress-track i{display:block;height:100%;border-radius:99px;background:#f28b45}
+.tp-summary-main>small:last-child{font-size:11px;letter-spacing:0;color:var(--muted)}
+.tp-summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:5px}
+.tp-summary-stats div{text-align:center;min-width:0}.tp-summary-stats b{display:block;font-size:21px;color:var(--text)}.tp-summary-stats span{display:block;font-size:10px;color:var(--muted);line-height:1.3}.tp-summary-stats .tp-late-count{color:#ff9278}
+.tp-section-heading{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}.tp-section-heading h2{font-size:17px;margin:0}.tp-section-heading p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.tp-live-label{font-size:9px;letter-spacing:.8px;color:var(--muted);font-weight:800}.tp-live-label i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f28b45;margin-right:4px}
+.tp-row{background:var(--card, #182129);border:1px solid var(--line);border-radius:16px;min-height:66px;padding:12px 14px;gap:12px;margin-bottom:8px}
+.tp-row .check{background:#f28b45;color:#171717}.tp-row .check.done{background:#f28b45;color:#171717}
+.tp-tx b{font-size:14px}.tp-tx small{font-size:11px;line-height:1.4}.tp-arrow{font-size:22px;color:var(--muted);margin-left:auto}
+.tp-row.is-late{background:#ff795c0d;border-color:#ff795c55}.tp-row.is-done{opacity:.68}
+.tp-pond-shortcut{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;margin-top:18px;border:1px solid var(--line);border-radius:16px;background:var(--card,#182129)}
+.tp-pond-shortcut b,.tp-pond-shortcut small{display:block}.tp-pond-shortcut b{font-size:13px}.tp-pond-shortcut small{font-size:10px;color:var(--muted);margin-top:3px}
+.tp-pond-shortcut button{border:1px solid #f28b4566;border-radius:11px;background:#f28b4518;color:var(--text);font-weight:700;font-size:11px;padding:10px 12px;white-space:nowrap}
+.tp-hint{font-size:11px}
+@media(max-width:380px){.tp-welcome{padding:14px}.tp-welcome-copy h2{font-size:18px}.tp-summary{grid-template-columns:1fr}.tp-summary-stats{padding-top:10px;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){.tp-row{transition:none!important}}
+</style>
 </head><body class="demo-locked sf-splash-on">
 <div id="demoLogin" class="demo-login" aria-label="Login SEMARfarm demo">
   <div class="demo-login-glow"></div>
@@ -2157,14 +2214,35 @@ openSheet('Kirim lewat WhatsApp',`<p class="subtle">${e.message==='nodevice'?'Be
 }
 function tasksPetugas(){
 const today=todayLocal(),assigned=(typeof memberAssignedBlock==='function'&&memberAssignedBlock())||'';
+const session=window.SEMARFARM_AUTH_SESSION||{};
+const staffName=String(session.name||session.displayName||auth.currentUser?.displayName||'Petugas').trim();
 const list=sortedTasks(state.tasks.filter(t=>t.date===today&&(!assigned||!t.pondId||String(t.pondId).toUpperCase().startsWith(assigned))));
 const late=list.filter(t=>tkLate(t)>0).sort((a,b)=>tkLate(b)-tkLate(a)),todo=list.filter(t=>!t.done&&tkLate(t)===0),done=list.filter(t=>t.done);
 const total=list.length,nd=done.length,pct=total?Math.round(nd/total*100):0;
-const pn=t=>esc(pondById(t.pondId)?.name||t.pondId||'Tanpa kolam')+(t.pondId?' ('+esc(t.pondId)+')':'');
-const row=(t,cls)=>{const l=tkLate(t);return `<div class="tp-row ${cls}" role="button" tabindex="0" onclick="toggleTask('${esc(t.id)}')"><span class="check ${t.done?'done':''}">${t.done?'✓':''}</span><div class="tp-tx"><b>${esc(t.title)}</b><small>${l?`<span class="tk-late">Telat ${tkFmt(l)}</span> · `:(t.time?esc(t.time)+' · ':'')}${pn(t)}</small></div></div>`};
+const ponds=activePonds().filter(p=>!assigned||String(p.id||'').toUpperCase().startsWith(assigned));
+const pn=t=>esc(pondById(t.pondId)?.name||t.pondId||'Tanpa kolam')+(t.pondId?' · '+esc(t.pondId):'');
+const row=(t,cls)=>{const l=tkLate(t);return `<div class="tp-row ${cls}" role="button" tabindex="0" onclick="toggleTask('${esc(t.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTask('${esc(t.id)}')}"><span class="check ${t.done?'done':''}">${t.done?'✓':''}</span><div class="tp-tx"><b>${esc(t.title)}</b><small>${l?`<span class="tk-late">Terlambat ${tkFmt(l)}</span> · `:(t.time?esc(t.time)+' · ':'')}${pn(t)}</small></div><span class="tp-arrow">›</span></div>`};
 const sec=(label,cls,arr,rc)=>arr.length?`<div class="tp-sec ${cls}">${label}<em>${arr.length}</em></div>${arr.map(t=>row(t,rc)).join('')}`:'';
 const allDone=total>0&&nd===total;
-return `${head('Tugas',(assigned?'Blok '+esc(assigned)+' · ':'')+'Hari ini')}<div class="tp-prog"><div class="tp-pt"><b>${nd}</b> dari ${total} tugas selesai</div><div class="tk-pbar"><i style="width:${pct}%"></i></div></div>${allDone?'<div class="tp-ok">Semua tugas hari ini sudah selesai. Terima kasih!</div>':''}${total?'':'<div class="empty">Belum ada tugas hari ini.</div>'}${sec('Terlambat','late',late,'is-late')}${sec('Belum dikerjakan','todo',todo,'')}${sec('Sudah selesai','done',done,'is-done')}<p class="tp-hint">Ketuk tugas untuk menandai selesai. Ketuk lagi untuk membatalkan.</p>`}
+const dateLabel=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+return `${head('Tugas Harian','PORTAL PETUGAS · '+dateLabel)}
+<section class="tp-welcome">
+  <div class="tp-welcome-copy"><span>SELAMAT BEKERJA</span><h2>Halo, ${esc(staffName)} 👋</h2><p>Fokus pada tugas operasional blok yang menjadi tanggung jawabmu.</p></div>
+  <div class="tp-block-chip"><small>AKSES BLOK</small><b>${esc(assigned||'—')}</b></div>
+</section>
+<div class="tp-summary">
+  <div class="tp-summary-main"><small>PROGRES HARI INI</small><strong>${nd}<span> / ${total}</span></strong><div class="tp-progress-track"><i style="width:${pct}%"></i></div><small>${pct}% tugas selesai</small></div>
+  <div class="tp-summary-stats"><div><b>${todo.length}</b><span>Menunggu</span></div><div><b class="tp-late-count">${late.length}</b><span>Terlambat</span></div><div><b>${ponds.length}</b><span>Kolam akses</span></div></div>
+</div>
+<div class="tp-section-heading"><div><h2>Daftar tugas</h2><p>${esc(dateLabel)}</p></div><span class="tp-live-label"><i></i> HARI INI</span></div>
+${allDone?'<div class="tp-ok">Semua tugas hari ini sudah selesai. Terima kasih!</div>':''}
+${total?'':'<div class="empty">Belum ada tugas hari ini untuk blok tugasmu.</div>'}
+${sec('Perlu diselesaikan','todo',todo,'')}
+${sec('Terlambat','late',late,'is-late')}
+${sec('Sudah selesai','done',done,'is-done')}
+<div class="tp-pond-shortcut"><div><b>Kolam saya</b><small>${ponds.length} kolam · akses terbatas Blok ${esc(assigned||'—')}</small></div><button type="button" onclick="page='ponds';render()">Buka kolam <span>›</span></button></div>
+<p class="tp-hint">Ketuk kartu tugas untuk menandai selesai. Ketuk kembali untuk membatalkan.</p>`;
+}
 function tasksPage(){
 if(!tkOwner())return tasksPetugas();
 const today=todayLocal(),list=sortedTasks(state.tasks.filter(t=>t.date===today)),own=tkOwner();
