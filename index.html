@@ -1144,6 +1144,7 @@ onAuthStateChanged(auth, u => { if (u) chatStart(); else chatStop(); });
 
 // Bridge to the classic sidebar onclick: Firebase module scope is not global.
 window.SEMARFARM_LOGOUT = async function () {
+  if (!(await ensurePendingSyncSaved())) return;
   try {
     stopStructuredRealtime();
     stopOwnerJoinRequestsWatcher();
@@ -1361,6 +1362,7 @@ async function loadMemberBlockPonds(){
 }
 window.SEMARFARM_MEMBER_RELOAD=()=>loadMemberBlockPonds();
 window.SEMARFARM_MEMBER_LOGOUT=async()=>{
+  if (!(await ensurePendingSyncSaved())) return;
   stopStructuredRealtime();
   memberSessionData=null;document.body.classList.remove("member-viewer");delete document.body.dataset.memberBlock;
   document.getElementById("sfMemberSession")?.classList.remove("active");
@@ -1580,6 +1582,19 @@ async function flushSync(session) {
       session.timer = setTimeout(() => flushSync(session), 0);
     }
   }
+}
+async function ensurePendingSyncSaved() {
+  const session = syncSession;
+  if (!session) return true;
+  if (session.flushing) {
+    window.notify?.("Sinkronisasi masih berjalan. Tunggu sebentar sebelum logout.");
+    return false;
+  }
+  if (!session.pending.length) return true;
+  const saved = await flushSync(session);
+  if (saved && !session.pending.length) return true;
+  window.notify?.("Logout ditahan agar perubahan yang belum tersinkron tidak hilang. Periksa koneksi lalu coba lagi.");
+  return false;
 }
 function queueSync(state) {
   const session = syncSession;
