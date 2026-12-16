@@ -2,55 +2,49 @@
 
 Audit date: 2026-12-16  
 Worker: `semarfarm-push`  
-Production snapshot: version 24 (100% traffic at inspection)  
-Candidate source: `backup/semarfarm-push-worker`
+Production version: **25 (100% traffic confirmed)**  
+Production endpoint: `https://semarfarm-push.tambakudang999.workers.dev`
 
-## Executive finding
+## Current production status
 
-The production Worker is not running the hardened candidate. Production version 24 verifies a Firebase token signature, but does not verify active membership or roles before `/notify-log` and `/notify-chat`. The chat endpoint can target every other registered device token. Do not treat the GitHub candidate as deployed.
+The hardened Worker source in this repository matches the source deployed as Cloudflare version 25. Cloudflare deployment metadata confirmed version 25 receives 100% of production traffic. The Firebase service-account secret binding is present; the secret value was not read, copied, or committed.
 
-## Production findings
+The production GET health check returned HTTP 200:
+`{"ok":true,"service":"semarfarm-push"}`
 
-1. **Critical — authorization missing:** `/notify-log` and `/notify-chat` accept any valid Firebase ID token. The production source does not check the Firestore member record.
-2. **High — broad recipient selection:** `/notify-chat` targets every token except the caller's UID, including tokens that may belong to inactive or unapproved accounts.
-3. **High — reminder owner check only:** `/remind` checks the owner UID, but does not first require a current active membership record.
-4. **High — unbounded fan-out:** all matching FCM sends are launched concurrently with `Promise.all`.
-5. **High — incomplete token retrieval:** production reads only the first 300 Firestore push-token documents.
-6. **Medium — weak token validation:** production does not require `kid`/RS256 and has incomplete claim checks; token parsing is not fully defensive.
-7. **Medium — weak request validation:** production accepts `req.json()` without checking content type, bounded body size, object shape, or required fields consistently.
-8. **Medium — FCM error handling:** production deletes tokens for any HTTP 404, rather than only a confirmed `UNREGISTERED` response.
-9. **Medium — permissive CORS:** production allows all origins. CORS is not authentication, but an explicit allowlist would reduce browser-origin exposure.
-10. **Not yet implemented — rate limits:** neither production nor the current candidate enforces durable per-UID/per-endpoint quotas.
+The user separately confirmed that a notification was received on a device. This validates at least one end-to-end notification path, but it is not a complete role/authorization or delivery-failure test matrix.
 
-## Candidate remediation committed to GitHub
+## Controls in version 25
 
-The candidate `worker.js` now:
 - Verifies Firebase ID token RS256 signature and checks `kid`, `aud`, `iss`, `exp`, `iat`, optional `nbf`, and `sub`.
-- Requires the caller to be the owner or an active approved member with an allowed role and assigned block.
+- Requires an active approved membership for non-owner callers; validates role and assigned block.
 - Restricts `/notify-log` to owner/operator and `/remind` to owner.
-- Rechecks each recipient's active membership before delivering chat/reminder notifications.
-- Validates JSON content type, object shape, required fields, and body size while reading the request stream with a byte cap.
-- Paginates Firestore push-token reads (up to 10 pages of 300) and validates token/UID fields.
+- Rechecks recipient membership before sending chat notifications.
+- Validates JSON content type, object shape, required fields, and request body size.
+- Paginates Firestore push-token reads (up to 10 pages of 300).
 - Deduplicates device tokens and limits concurrent Firestore/FCM operations to 20.
-- Removes a token only when FCM explicitly reports `UNREGISTERED`.
+- Deletes a token only when FCM explicitly reports `UNREGISTERED`.
 - Returns generic internal errors rather than raw upstream details.
 
-## Deployment and smoke-test status (2026-12-16)\n\n- Hardened candidate deployed to Cloudflare Worker version 25: `e93989c9-01fb-40d2-b3f5-a57a6d2fd790`.\n- Deployment ID: `6a8a0296-04a6-4570-bd23-c7317ec3b330`.\n- Cloudflare reports 100% production traffic on version 25.\n- The `FIREBASE_SERVICE_ACCOUNT_JSON` secret binding is present on version 25; the secret value was not accessed.\n- Production workers.dev GET health smoke test returned HTTP 200 and `ok: true`. The version-specific preview GET health smoke test also returned HTTP 200.\n- Authenticated POST, role-denial, malformed-body, rate-limit, Firestore recipient filtering, and real FCM delivery tests were not run in this environment. No test notification was sent.\n\n## Remaining hardening and verification work
+## Remaining hardening work
 
-1. Add durable rate limiting / per-UID quotas. The current concurrency cap is not a rate limit.
-2. Confirm the production frontend origin and replace wildcard CORS with an exact allowlist if compatible with all intended app environments.
-3. Review Firebase service-account IAM grants and Firestore Security Rules. They were not available in this audit.
-4. Confirm the owner/member schema and assigned-block semantics against live Firestore data.
-5. Test login, owner/operator/viewer permissions, inactive members, multiple devices, pagination, FCM failures, and reminder delivery in a non-production preview.
-6. Deploy only after the candidate passes the above checks; keep version 24 available for rollback.
+1. **Rate limiting is not implemented.** The concurrency cap limits simultaneous work but is not a per-user or per-endpoint rate limit. Add a durable limiter (for example, a Cloudflare Durable Object or an appropriately configured edge rate-limiting rule) before treating abuse protection as complete.
+2. **CORS is still wildcard (`*`).** Confirm all legitimate origins (production web, installed PWA, Android WebView, and any preview environment), then replace wildcard CORS with an exact allowlist. CORS is not authentication.
+3. **Firestore Security Rules and service-account IAM grants were not audited.** The repository does not contain a `firestore.rules` file. Verify rules in Firebase before making claims about data isolation or member write permissions.
+4. Authenticated endpoint tests for owner/operator/viewer, inactive members, malformed payloads, pagination boundaries, FCM failures, and multiple devices remain incomplete.
+5. Review Cloudflare invocation-log retention and metadata collection against the application's privacy requirements.
+
+## Historical version 24 findings (resolved in version 25 source)
+
+The prior production snapshot had missing role checks on notification endpoints, overly broad chat recipient selection, unbounded FCM fan-out, first-page-only token retrieval, weak token/request validation, and deletion of tokens for any HTTP 404. These findings describe version 24 and must not be described as current version 25 behavior.
 
 ## Cloudflare operational and privacy observations
 
-- The Worker is enabled on workers.dev.
-- Observability and invocation logs are enabled with 100% head sampling and persistence; traces are disabled.
-- Invocation logs may contain request metadata such as source IP, user agent, path, origin, and status. The source does not intentionally log chat message bodies or authorization headers.
-- The Firebase service-account secret binding exists. Its value was not read, copied, or committed.
+- Worker is enabled on workers.dev.
+- Version 25 has the `FIREBASE_SERVICE_ACCOUNT_JSON` secret binding. The secret value was not accessed.
+- Observability/invocation logs were enabled at the time of deployment inspection; traces were disabled.
+- The source does not intentionally log chat message bodies or authorization headers. Invocation metadata may still include request metadata such as source IP, user agent, path, origin, and status.
 
 ## Scope limitations
 
-Firestore Security Rules, service-account IAM permissions, actual member records, and live FCM delivery were not verified. No test notification was sent. Production code and settings were not changed by this audit.
+This audit did not inspect live Firestore documents, Firebase Security Rules, service-account IAM policy, or Cloudflare rate-limiting configuration. No claim of complete production security should be made until those checks and the remaining endpoint test matrix are completed.
