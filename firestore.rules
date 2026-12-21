@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn() && request.auth.uid == 'GhqnPDV3irNvLraaUfY303zDZSi2';
+    }
+    function memberPath() {
+      return /databases/$(database)/documents/farms/semarfarm-main/members/$(request.auth.uid);
+    }
+    function member() { return get(memberPath()).data; }
+    function isActive() {
+      return signedIn() && exists(memberPath())
+        && member().status == 'active'
+        && member().role in ['operator', 'viewer'];
+    }
+    function isOperator() { return isActive() && member().role == 'operator'; }
+    function myBlock() { return member().assignedBlock; }
+    function myPond(id) { return id.matches('^' + myBlock() + '[0-9]{1,3}$'); }
+
+    // Data baru harus berada di blok petugas
+    function newInMyBlock() {
+      return request.resource.data.block == myBlock()
+        && myPond(request.resource.data.pondId);
+    }
+
+    match /farms/semarfarm-main {
+      // Owner: akses penuh ke semua data farm
+      allow read, write: if isOwner();
+
+      match /{document=**} {
+        allow read, write: if isOwner();
+      }
+
+      match /joinRequests/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['uid', 'displayName', 'email',
+               'requestedRole', 'requestedBlock', 'status', 'createdAt', 'updatedAt'])
+          && request.resource.data.uid == uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.requestedRole in ['operator', 'viewer']
+          && request.resource.data.requestedBlock.matches('^[A-Z]$');
+      }
+
+      // Token notifikasi perangkat: tiap pengguna hanya mengelola tokennya sendiri.
+      // Pembacaan token hanya oleh owner (aturan di atas) dan Worker (service account).
+      match /pushTokens/{token} {
+        allow create, update: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['token', 'uid', 'updatedAt', 'ua']);
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      }
+
+      // Chat grup tim: semua anggota aktif membaca & mengirim teks; tidak bisa edit/hapus (owner bisa).
+      match /chatMessages/{id} {
+        allow read: if isActive();
+        allow create: if isActive()
+          && request.resource.data.keys().hasOnly(['text', 'uid', 'name', 'role', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+      }
+
+      match /members/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+      }
+
+      // Kolam & tugas: dibaca sesuai blok, diubah oleh Petugas
+      match /ponds/{id} {
+        allow read: if isActive() && (resource == null || resource.data.block == myBlock());
+        allow create: if isOperator() && myPond(id) && request.resource.data.block == myBlock();
+        allow update: if isOperator() && myPond(id) && resource.data.block == myBlock()
+          && request.resource.data.block == myBlock();
+      }
+
+      match /tasks/{id} {
+        allow read: if isActive() && resource.data.block == myBlock();
+        allow create: if isOperator() && newInMyBlock();
+        allow update: if isOperator() && resource.data.block == myBlock() && newInMyBlock();
+      }
+
+      // Catatan aktivitas (pakan, sampling, panen): Petugas hanya menambah
+      match /activityLogs/{id} {
+        allow read: if isActive() && resource.data.block == myBlock();
+        allow create: if isOperator() && newInMyBlock()
+          && request.resource.data.createdBy == request.auth.uid;
+
+        // Sesi sampling yang sudah ada boleh ditambah batch-nya oleh Petugas di blok yang sama.
+        // Kolam, blok, dan pemilik data tidak boleh berubah. Hapus tetap hanya oleh Owner.
+        allow update: if isOperator()
+          && resource.data.type == 'Sampling'
+          && resource.data.block == myBlock()
+          && myPond(resource.data.pondId)
+          && request.resource.data.type == 'Sampling'
+          && request.resource.data.block == myBlock()
+          && request.resource.data.pondId == resource.data.pondId
+          && request.resource.data.createdBy == resource.data.createdBy;
+      }
+
+      // Order Gudang: data order terpisah, dibatasi berdasarkan blok
+      // Struktur aplikasi: block dan createdBy ditambahkan saat sinkronisasi.
+      match /gudangOrders/{id} {
+        allow read: if isActive()
+          && resource.data.block == myBlock();
+
+        allow create: if isOperator()
+          && request.resource.data.block == myBlock()
+          && request.resource.data.createdBy == request.auth.uid;
+
+        // Order tersimpan tidak boleh diedit atau dihapus oleh anggota.
+        allow update, delete: if false;
+      }
+    }
+  }
+}
