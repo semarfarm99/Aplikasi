@@ -101,6 +101,12 @@ service cloud.firestore {
           && request.resource.data.createdBy == resource.data.createdBy;
       }
 
+      // Katalog Order Gudang: semua anggota aktif membaca, hanya Owner mengubah.
+      match /gudangCatalog/{id} {
+        allow read: if isOwner() || isActive();
+        allow create, update, delete: if isOwner();
+      }
+
       // Order Gudang: data order terpisah, dibatasi berdasarkan blok
       // Struktur aplikasi: block dan createdBy ditambahkan saat sinkronisasi.
       match /gudangOrders/{id} {
