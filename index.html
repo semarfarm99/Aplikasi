@@ -1457,7 +1457,7 @@ async function flushOrderOutbox(){
 }
 window.SEMARFARM_ORDERS={
   add(rec){const box=readOutbox();if(!box.some(x=>x.docKey===rec.docKey)){box.push(rec);writeOutbox(box)}flushOrderOutbox()},
-  async deleteOrder(docKey){const s=syncSession;if(!s||s.role!=="owner"||auth.currentUser?.uid!==OWNER_UID)throw new Error("Hanya Owner yang dapat menghapus riwayat order");const key=String(docKey||"").trim();if(!key)throw new Error("ID order tidak valid");await updateDoc(doc(db,"farms",FARM_ID,ORDER_COL,key),{deleted:true,deletedAt:serverTimestamp(),deletedBy:s.uid});return true},
+  async deleteOrder(docKey){const s=syncSession;if(!s||s.role!=="owner"||auth.currentUser?.uid!==OWNER_UID)throw new Error("Hanya Owner yang dapat menghapus riwayat order");const key=String(docKey||"").trim();if(!key)throw new Error("ID order tidak valid");const ref=doc(db,"farms",FARM_ID,ORDER_COL,key),snap=await getDoc(ref);if(!snap.exists())throw new Error("Riwayat lama ini hanya tersimpan di perangkat dan belum ditemukan di Firebase.");await updateDoc(ref,{deleted:true,deletedAt:serverTimestamp(),deletedBy:s.uid});window.__GUDANG_ORDERS=(window.__GUDANG_ORDERS||[]).map(o=>String(o.docKey||"")===key?{...o,deleted:true,deletedAt:true}:o);return true},
   identity(){const s=syncSession;if(!s||s.role==="owner")return null;return{blok:s.block,petugas:(memberSessionData?.displayName||auth.currentUser?.displayName||"")}},
   isOwner(){return auth.currentUser?.uid===OWNER_UID},
   nota(b){const g=window.SEMARFARM_GUDANG_NOTA||{};return g[String(b||"").trim().toUpperCase().replace(/^BLOK\s*/,"").charAt(0)]||""},
