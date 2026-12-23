@@ -2044,7 +2044,7 @@ onAuthStateChanged(auth, async user => {
 #helper-root{ font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.4; overflow: hidden; -webkit-font-smoothing: antialiased; }
 #helper-root button,#helper-root input,#helper-root textarea,#helper-root select{ font: inherit; color: inherit; }
 #helper-root button{ cursor: pointer; }
-#helper-root .app{ height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+#helper-root .hp-app{ height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; position: relative; background: var(--bg); }
 #helper-root .topbar{ display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; border-bottom: 1px solid var(--border); }
 #helper-root .brand{ display: flex; align-items: center; gap: 12px; }
 #helper-root .logo{ width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
@@ -2134,13 +2134,13 @@ onAuthStateChanged(auth, async user => {
 #helper-root .tl .ev{ font-size: 14px; font-weight: 500; }
 #helper-root .tl .when{ font-size: 12px; color: var(--muted); margin-top: 2px; }
 #helper-root .pager{ display: flex; justify-content: space-between; align-items: center; padding-top: 10px; }
-#helper-root .sheet-bg{ position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 10; }
-#helper-root .sheet-bg.show{ display: block; }
-#helper-root .sheet{ position: absolute; left: 0; right: 0; bottom: 0; background: #171717; border-top: 1px solid var(--border-2); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .24s ease; z-index: 11; max-height: 88%; display: flex; flex-direction: column; overflow: hidden; }
-#helper-root .sheet.show{ transform: translateY(0); }
-#helper-root .grip{ width: 38px; height: 4px; border-radius: 4px; background: var(--border-2); margin: 0 auto 12px; flex: 0 0 auto; }
-#helper-root .sheet-body{ display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
-#helper-root .sheet-title{ font-size: 18px; font-weight: 700; }
+#helper-root .hs-bg{ position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 10; }
+#helper-root .hs-bg.show{ display: block; }
+#helper-root .hs-sheet{ position: absolute; left: 0; right: 0; bottom: 0; background: #171717; border-top: 1px solid var(--border-2); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .24s ease; z-index: 11; max-height: 88%; display: flex; flex-direction: column; overflow: hidden; }
+#helper-root .hs-sheet.show{ transform: translateY(0); }
+#helper-root .hs-grip{ width: 38px; height: 4px; border-radius: 4px; background: var(--border-2); margin: 0 auto 12px; flex: 0 0 auto; }
+#helper-root .hs-body{ display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+#helper-root .hs-title{ font-size: 18px; font-weight: 700; }
 #helper-root .kv{ display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
 #helper-root .kv div:nth-child(odd){ color: var(--muted); font-size: 13px; }
 #helper-root .log{ font-size: 12px; color: var(--muted); border-left: 1px solid var(--border-2); padding-left: 12px; }
@@ -2150,8 +2150,8 @@ onAuthStateChanged(auth, async user => {
 #helper-root nav.tabs button svg{ width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #helper-root nav.tabs button.on{ color: var(--accent); }
 #helper-root nav.tabs button.on svg{ stroke-width: 2.1; }
-#helper-root .toast{ position: absolute; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%); background: var(--text); color: #111; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-#helper-root .toast.show{ opacity: 1; }
+#helper-root .hs-toast{ position: absolute; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%); background: var(--text); color: #111; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#helper-root .hs-toast.show{ opacity: 1; }
 #helper-root #login-layar[hidden]{ display: none; }
 #helper-root #login-layar{ position: fixed; inset: 0; z-index: 50; background: #111; display: flex; align-items: center; justify-content: center; padding: 20px; }
 #helper-root #login-form{ width: min(100%, 340px); display: grid; gap: 10px; color: #f2f2f2; }
@@ -2159,14 +2159,14 @@ onAuthStateChanged(auth, async user => {
 #helper-root{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#111}
 body.helper-mode:not(.demo-locked) #helper-root{display:block}
 body.helper-mode:not(.demo-locked) > .app{display:none!important}
-#helper-tutup{display:none;position:absolute;top:10px;right:10px;z-index:60;padding:8px 12px;border-radius:12px;background:#12171bf0;color:#ffb078;border:1px solid #ffffff26;font:700 12px/1 Inter,-apple-system,sans-serif}
+#helper-tutup{display:none;position:relative;margin:10px 14px 0 auto;z-index:60;padding:8px 12px;border-radius:12px;background:#12171bf0;color:#ffb078;border:1px solid #ffffff26;font:700 12px/1 Inter,-apple-system,sans-serif}
 body.helper-owner #helper-tutup{display:block}
 #helper-buka-side{display:none}
 body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka-side{display:flex}
 </style>
 <div id="helper-root">
 <button id="helper-tutup" onclick="sfTutupHelper()">Kembali ke SEMARfarm</button>
-<div class="app">
+<div class="hp-app">
 
   <header class="topbar">
     <div class="brand">
@@ -2230,9 +2230,9 @@ body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka-side{displ
     <button data-tab="riwayat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
   </nav>
 
-  <div class="sheet-bg" id="sheet-bg"></div>
-  <div class="sheet" id="helper-sheet"></div>
-  <div class="toast" id="helper-toast"></div>
+  <div class="hs-bg" id="sheet-bg"></div>
+  <div class="hs-sheet" id="helper-sheet"></div>
+  <div class="hs-toast" id="helper-toast"></div>
 </div>
 </div>
 
@@ -2460,7 +2460,7 @@ function sfTutupHelper(){
   function openSemuaPerhatian() {
     const list = daftarPerhatian();
     openSheet(`
-      <div><div class="sheet-title">Perlu perhatian</div><div class="muted">${list.length} hal</div></div>
+      <div><div class="hs-title">Perlu perhatian</div><div class="muted">${list.length} hal</div></div>
       ${list.map(itemPerhatian).join("")}
       <button class="btn ghost" data-act="tutup">Tutup</button>`);
   }
@@ -2777,7 +2777,7 @@ function sfTutupHelper(){
 
   // ===== SHEET =====
   function openSheet(html) {
-    $("helper-sheet").innerHTML = `<div class="grip"></div><div class="sheet-body">${html}</div>`;
+    $("helper-sheet").innerHTML = `<div class="hs-grip"></div><div class="hs-body">${html}</div>`;
     $("sheet-bg").classList.add("show"); $("helper-sheet").classList.add("show");
   }
   function closeSheet() { $("helper-sheet").classList.remove("show"); $("sheet-bg").classList.remove("show"); }
@@ -2792,7 +2792,7 @@ function sfTutupHelper(){
     if (m.status === NORMAL && !dipinjam(m)) tombol.push(`<button class="btn" data-act="pinjam-buka" data-m="${m.id}">Pinjamkan ke kolam lain</button>`);
     if (dipinjam(m) && m.status !== BENGKEL) tombol.push(`<button class="btn primary" data-act="kembali" data-m="${m.id}">Kembalikan ke ${esc(m.asal)}</button>`);
     openSheet(`
-      <div><div class="muted">${esc(m.kolam)}</div><div class="sheet-title">${esc(m.jenis)}</div></div>
+      <div><div class="muted">${esc(m.kolam)}</div><div class="hs-title">${esc(m.jenis)}</div></div>
       <div class="kv">
         <div>Status</div><div>${esc(m.status)}${kiriman ? " · kiriman " + kiriman.id : ""}</div>
         <div>Kondisi</div><div>${esc(m.detail) || "-"}</div>
@@ -2809,7 +2809,7 @@ function sfTutupHelper(){
   function openRusakBuka(id) {
     const m = mById(id);
     openSheet(`
-      <div><div class="sheet-title">Catat kerusakan</div>
+      <div><div class="hs-title">Catat kerusakan</div>
       <div class="muted">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
       <div class="field"><div class="label">Kondisi atau kerusakan</div>
         <textarea id="in-kondisi" placeholder="contoh: dinamo macet saat jadwal pakan, bunyi kasar">${esc(m.detail)}</textarea></div>
@@ -2821,7 +2821,7 @@ function sfTutupHelper(){
     const m = mById(id);
     const lain = D.kolam.filter(k => adalahKolam(k) && k !== m.kolam);
     openSheet(`
-      <div><div class="sheet-title">Pinjamkan ${esc(m.jenis)}</div>
+      <div><div class="hs-title">Pinjamkan ${esc(m.jenis)}</div>
       <div class="muted">Dari ${esc(m.kolam)}. Pinjaman searah, tanpa balasan.</div></div>
       ${lain.length ? `<div class="chips">${lain.map(k => `<button class="chip" data-act="pinjam-go" data-m="${m.id}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>` : `<div class="empty">Belum ada kolam lain.</div>`}
       <button class="btn ghost" data-act="tutup">Batal</button>`);
@@ -2831,7 +2831,7 @@ function sfTutupHelper(){
     const rusak = D.mesin.filter(m => m.status === RUSAK);
     if (!rusak.length) { toast("Tidak ada mesin rusak"); return; }
     openSheet(`
-      <div><div class="sheet-title">Kirim ke bengkel</div>
+      <div><div class="hs-title">Kirim ke bengkel</div>
       <div class="muted">Pilih mesin yang dibawa dalam satu kiriman. Biasanya 2–4 mesin.</div></div>
       ${rusak.map(m => `<label class="pick"><input type="checkbox" name="kirim" value="${m.id}" checked><div><div class="t">${esc(m.jenis)} · ${esc(m.kolam)}</div><div class="s">${esc(ambilTeks(m.detail, 60))}</div></div></label>`).join("")}
       <button class="btn primary" data-act="kirim-go">Kirim kiriman</button>
@@ -2841,7 +2841,7 @@ function sfTutupHelper(){
   function openBatch(id) {
     const b = bById(id); if (!b) return;
     openSheet(`
-      <div><div class="sheet-title">Kiriman ${b.id} di bengkel</div>
+      <div><div class="hs-title">Kiriman ${b.id} di bengkel</div>
       <div class="muted">Dikirim ${tglJam(b.tgl)} · ${b.mesin.length} mesin</div></div>
       <div class="muted">Centang mesin yang sudah diambil. Yang belum tetap di bengkel.</div>
       ${b.mesin.map(mid => { const m = mById(mid); return `<label class="pick"><input type="checkbox" name="ambil" value="${m.id}" checked><div><div class="t">${esc(m.jenis)} · ${esc(m.kolam)}</div><div class="s">${esc(ambilTeks(m.detail, 60))}</div></div></label>`; }).join("")}
@@ -2853,7 +2853,7 @@ function sfTutupHelper(){
 
   function openTambahKolam() {
     openSheet(`
-      <div><div class="sheet-title">Tambah kolam</div>
+      <div><div class="hs-title">Tambah kolam</div>
       <div class="muted">Pakai kode blok dan nama kolam lengkap, misalnya B1 – Nama kolam.</div></div>
       <div class="field"><input type="text" id="in-kolam" placeholder="contoh: B1 – Nama kolam"></div>
       <button class="btn primary" data-act="kolam-go">Simpan kolam</button>
@@ -2867,7 +2867,7 @@ function sfTutupHelper(){
   }
   function renderTambahAlat() {
     openSheet(`
-      <div><div class="sheet-title">Tambah alat</div>
+      <div><div class="hs-title">Tambah alat</div>
       <div class="muted">Di ${esc(kolamPilih)}</div></div>
       <div class="label">Jenis alat</div>
       <div class="chips">${JENIS_OPSI.map(j => `<button class="chip ${draftAlat.jenis === j ? "on" : ""}" data-act="ta-jenis" data-v="${esc(j)}">${esc(j)}</button>`).join("")}</div>
