@@ -2161,8 +2161,8 @@ body.helper-mode:not(.demo-locked) #helper-root{display:block}
 body.helper-mode:not(.demo-locked) > .app{display:none!important}
 #helper-tutup{display:none;position:absolute;top:10px;right:10px;z-index:60;padding:8px 12px;border-radius:12px;background:#12171bf0;color:#ffb078;border:1px solid #ffffff26;font:700 12px/1 Inter,-apple-system,sans-serif}
 body.helper-owner #helper-tutup{display:block}
-#helper-buka{display:none;position:fixed;top:12px;right:12px;z-index:40;padding:8px 12px;border-radius:12px;background:#f28b4520;color:#ffb078;border:1px solid #f28b4555;font:700 12px/1 Inter,-apple-system,sans-serif}
-body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka{display:block}
+#helper-buka-side{display:none}
+body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka-side{display:flex}
 </style>
 <div id="helper-root">
 <button id="helper-tutup" onclick="sfTutupHelper()">Kembali ke SEMARfarm</button>
@@ -2235,7 +2235,7 @@ body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka{display:bl
   <div class="toast" id="helper-toast"></div>
 </div>
 </div>
-<button id="helper-buka" onclick="sfBukaHelper(true)">Helper Alat</button>
+
 <script>
 function sfBukaHelper(modeOwner){
   document.body.classList.toggle("helper-owner", !!modeOwner);
@@ -3079,6 +3079,7 @@ onAuthStateChanged(auth, (user) => {
     <button class="service-item" onclick="openService('recap')"><span class="service-icon"><svg viewBox="0 0 24 24"><path d="M4.5 4.5v13a2 2 0 0 0 2 2h13"/><path d="m8 14.5 3.2-3.5 2.8 2.3 4.5-5.3"/></svg></span><span class="service-copy"><b>Rekap Data Live</b></span><span class="service-lock" aria-label="Khusus Owner"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span></button>
     <button class="service-item" onclick="openService('monitor')"><span class="service-icon"><svg viewBox="0 0 24 24"><path d="M3 12.5h3.5l2.2-6 3.6 11 2.4-6.5H21"/></svg></span><span class="service-copy"><b>Monitor Live</b></span><span class="service-arrow">›</span></button>
     <button class="service-item" disabled aria-disabled="true"><span class="service-icon"><svg viewBox="0 0 24 24"><path d="M4.5 8h3l1.6-2.5h5.8L16.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8Z"/><circle cx="12" cy="13.2" r="3.2"/></svg></span><span class="service-copy"><b>CCTV</b></span><span class="service-soon">COMING SOON</span></button>
+    <button class="service-item" id="helper-buka-side" onclick="toggleSidebar(false);sfBukaHelper(true)"><span class="service-icon"><svg viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 4.9 4.9l-8.4 8.4a2 2 0 0 1-2.8-2.8l8.3-10.5Z"/></svg></span><span class="service-copy"><b>Helper Alat</b></span><span class="service-arrow">›</span></button>
     <button class="service-item" onclick="openPage('diagnostics')"><span class="service-icon"><svg viewBox="0 0 24 24"><path d="M12 3.5 19.5 6.5v5.2c0 4.3-3 7.4-7.5 8.8-4.5-1.4-7.5-4.5-7.5-8.8V6.5L12 3.5Z"/><path d="m8.8 12 2.2 2.2 4.3-4.6"/></svg></span><span class="service-copy"><b>Diagnosa & Notifikasi</b></span><span class="service-arrow">›</span></button>
   </div>
   <div class="sidebar-spacer"></div>
