@@ -69,6 +69,21 @@ service cloud.firestore {
         allow get: if signedIn() && request.auth.uid == uid;
       }
 
+      // Data peralatan helper (satu dokumen). Helper (viewer) dan Petugas (operator) aktif boleh
+      // membaca dan menyimpan; Owner penuh. Hanya field data, updatedAt, dan updatedBy yang boleh.
+      match /helperData/{id} {
+        allow read: if isOwner() || (exists(memberPath())
+          && member().status == 'active'
+          && member().role in ['viewer', 'operator']);
+        allow write: if isOwner() || (exists(memberPath())
+          && member().status == 'active'
+          && member().role in ['viewer', 'operator']
+          && request.resource.data.keys().hasOnly(['data', 'updatedAt', 'updatedBy'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 900000
+          && request.resource.data.updatedBy == request.auth.uid);
+      }
+
       // Kolam & tugas: dibaca sesuai blok, diubah oleh Petugas
       match /ponds/{id} {
         allow read: if isActive() && (resource == null || resource.data.block == myBlock());

@@ -1261,6 +1261,10 @@ function showLoginMessage(message, isError=true) {
 function unlockOwnerApp() {
   document.body.classList.remove("demo-locked");
   loginPanel?.classList.add("is-hidden");
+  // Helper (viewer) langsung ke tampilan alat; Owner mendapat tombol Helper di aplikasi
+  document.body.classList.remove("helper-mode", "helper-owner", "can-open-helper");
+  if (memberSessionData?.role === "viewer") sfBukaHelper(false);
+  else if (!memberSessionData) document.body.classList.add("can-open-helper");
 }
 let ownerJoinRequestsUnsubscribe = null;
 function stopOwnerJoinRequestsWatcher() {
@@ -2027,6 +2031,1043 @@ onAuthStateChanged(auth, async user => {
 <div class="ms-sub" id="sfMemberStatus" style="margin-top:12px"></div></div>
 <div class="ms-card ms-sub">Sesi anggota aktif dengan akses data terbatas. Operasi perubahan data belum dibuka pada jalur ini; hak tulis perlu diuji terpisah sesuai Rules per blok.</div>
 </div></section>
+<style id="helperStyle">
+#helper-root{
+    --bg: #111111; --surface: #181818; --surface-2: #202020; --border: #262626; --border-2: #303030;
+    --text: #f2f2f2; --muted: #8c8c8c; --faint: #5c5c5c; --accent: #f08a24; --accent-ink: #141414;
+    --accent-soft: rgba(240, 138, 36, .12); --ok: #86c28a; --warn: #e7b25a; --danger: #e0826f;
+    --radius-lg: 20px; --radius: 14px; --nav-h: 66px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+#helper-root *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+#helper-root,#helper-root{ height: 100%; margin: 0; }
+#helper-root{ font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.4; overflow: hidden; -webkit-font-smoothing: antialiased; }
+#helper-root button,#helper-root input,#helper-root textarea,#helper-root select{ font: inherit; color: inherit; }
+#helper-root button{ cursor: pointer; }
+#helper-root .app{ height: 100dvh; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; position: relative; background: var(--bg); }
+#helper-root .topbar{ display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 18px 14px; border-bottom: 1px solid var(--border); }
+#helper-root .brand{ display: flex; align-items: center; gap: 12px; }
+#helper-root .logo{ width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
+#helper-root .bname{ font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+#helper-root .bname span{ color: var(--accent); }
+#helper-root .bsub{ font-size: 10px; letter-spacing: .22em; color: var(--muted); font-weight: 600; margin-top: 2px; }
+#helper-root .avatar{ width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-2); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--accent); }
+#helper-root .screen{ display: none; flex: 1; min-height: 0; flex-direction: column; padding: 16px 18px 10px; overflow: hidden; }
+#helper-root .screen.active{ display: flex; }
+#helper-root .page-title{ display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; gap: 10px; }
+#helper-root .page-title h1{ margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+#helper-root .kicker{ color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+#helper-root .label{ font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+#helper-root .muted{ color: var(--muted); font-size: 13px; }
+#helper-root .grow{ flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#helper-root .fill{ min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+#helper-root .sect{ display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+#helper-root .row{ display: flex; gap: 8px; }
+#helper-root .row > *{ flex: 1; }
+#helper-root .hero{ padding: 20px 20px 18px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 18px; }
+#helper-root .hero .hi{ font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+#helper-root .hero .halo{ margin: 6px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+#helper-root .hero .halo .nama{ color: var(--accent); text-transform: capitalize; }
+#helper-root .hero .kata{ min-height: 40px; font-size: 14px; color: var(--muted); margin-top: 8px; transition: opacity .35s ease, transform .35s ease; }
+#helper-root .hero .kata.keluar{ opacity: 0; transform: translateY(-5px); }
+#helper-root .hero .dots{ display: flex; gap: 5px; margin-top: 12px; }
+#helper-root .hero .dots span{ width: 18px; height: 3px; border-radius: 3px; background: var(--border-2); transition: background .3s; }
+#helper-root .hero .dots span.on{ background: var(--accent); }
+#helper-root .stats{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+#helper-root .stat{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 12px 11px; }
+#helper-root .stat .n{ font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+#helper-root .stat .t{ font-size: 11px; color: var(--muted); margin-top: 2px; }
+#helper-root .stat.hot .n{ color: var(--danger); }
+#helper-root .stat.warn .n{ color: var(--warn); }
+#helper-root .remind{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+#helper-root .remind .dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: 0 0 auto; margin-right: 10px; }
+#helper-root .remind.ok .dot{ background: var(--ok); }
+#helper-root .remind .ttl{ font-weight: 600; font-size: 14px; }
+#helper-root .remind .sub{ font-size: 12px; color: var(--muted); margin-top: 1px; }
+#helper-root .item{ background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 14px; text-align: left; width: 100%; display: flex; gap: 12px; align-items: center; }
+#helper-root .item:active{ border-color: var(--border-2); }
+#helper-root .bar{ width: 3px; align-self: stretch; border-radius: 3px; background: var(--border-2); flex: 0 0 auto; }
+#helper-root .bar.red{ background: var(--danger); }
+#helper-root .bar.warn{ background: var(--warn); }
+#helper-root .bar.ok{ background: var(--ok); }
+#helper-root .bar.acc{ background: var(--accent); }
+#helper-root .item .body{ flex: 1; min-width: 0; }
+#helper-root .item .title{ font-weight: 600; font-size: 14px; }
+#helper-root .item .meta{ color: var(--muted); font-size: 12px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#helper-root .item .aside{ font-size: 12px; color: var(--muted); white-space: nowrap; }
+#helper-root .chev{ color: var(--faint); font-size: 18px; }
+#helper-root .badge{ font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+#helper-root .badge.ok{ background: rgba(134,194,138,.12); color: var(--ok); }
+#helper-root .badge.red{ background: rgba(224,130,111,.12); color: var(--danger); }
+#helper-root .badge.warn{ background: rgba(231,178,90,.12); color: var(--warn); }
+#helper-root .badge.acc{ background: var(--accent-soft); color: var(--accent); }
+#helper-root .badge.gray{ background: var(--surface-2); color: var(--muted); }
+#helper-root .empty{ color: var(--muted); text-align: center; padding: 18px 0; font-size: 13px; }
+#helper-root .btn{ background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 13px; padding: 13px 16px; font-weight: 600; width: 100%; text-align: center; font-size: 14px; }
+#helper-root .btn.primary{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+#helper-root .btn.ghost{ background: transparent; border-color: transparent; color: var(--muted); width: auto; padding: 8px 4px; }
+#helper-root .btn.sm{ padding: 7px 12px; width: auto; font-size: 12px; border-radius: 10px; }
+#helper-root .btn:disabled{ opacity: .35; }
+#helper-root .back{ display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; padding: 0; background: none; border: 0; margin-bottom: 8px; }
+#helper-root .chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+#helper-root .chip{ background: var(--surface); border: 1px solid var(--border-2); border-radius: 999px; padding: 9px 14px; font-size: 13px; }
+#helper-root .chip.on{ background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#helper-root .blok{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+#helper-root .blok button{ background: var(--surface); border: 1px solid var(--border-2); border-radius: 14px; padding: 11px 8px; text-align: center; }
+#helper-root .blok button b{ display: block; font-size: 15px; }
+#helper-root .blok button span{ font-size: 11px; color: var(--muted); }
+#helper-root .blok button.on{ background: var(--accent-soft); border-color: var(--accent); }
+#helper-root .blok button.on b{ color: var(--accent); }
+#helper-root .pick{ display: flex; align-items: center; gap: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 12px 13px; }
+#helper-root .pick input[type=checkbox]{ width: 19px; height: 19px; accent-color: var(--accent); flex: 0 0 auto; }
+#helper-root .pick .t{ font-weight: 600; font-size: 14px; }
+#helper-root .pick .s{ color: var(--muted); font-size: 12px; }
+#helper-root .field{ display: flex; flex-direction: column; gap: 6px; }
+#helper-root .field input[type=text],#helper-root .field textarea{ width: 100%; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 12px; padding: 12px 13px; resize: none; }
+#helper-root .field textarea{ min-height: 80px; }
+#helper-root .field input:focus,#helper-root .field textarea:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+#helper-root .select{ width: 100%; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 12px; padding: 11px 13px; }
+#helper-root .timeline{ position: relative; padding-left: 20px; }
+#helper-root .timeline::before{ content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--border-2); }
+#helper-root .tl{ position: relative; padding: 0 0 14px; }
+#helper-root .tl::before{ content: ""; position: absolute; left: -19px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--accent); }
+#helper-root .tl .ev{ font-size: 14px; font-weight: 500; }
+#helper-root .tl .when{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+#helper-root .pager{ display: flex; justify-content: space-between; align-items: center; padding-top: 10px; }
+#helper-root .sheet-bg{ position: absolute; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 10; }
+#helper-root .sheet-bg.show{ display: block; }
+#helper-root .sheet{ position: absolute; left: 0; right: 0; bottom: 0; background: #171717; border-top: 1px solid var(--border-2); border-radius: 22px 22px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .24s ease; z-index: 11; max-height: 88%; display: flex; flex-direction: column; overflow: hidden; }
+#helper-root .sheet.show{ transform: translateY(0); }
+#helper-root .grip{ width: 38px; height: 4px; border-radius: 4px; background: var(--border-2); margin: 0 auto 12px; flex: 0 0 auto; }
+#helper-root .sheet-body{ display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+#helper-root .sheet-title{ font-size: 18px; font-weight: 700; }
+#helper-root .kv{ display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+#helper-root .kv div:nth-child(odd){ color: var(--muted); font-size: 13px; }
+#helper-root .log{ font-size: 12px; color: var(--muted); border-left: 1px solid var(--border-2); padding-left: 12px; }
+#helper-root .log div + div{ margin-top: 6px; }
+#helper-root nav.tabs{ display: grid; grid-template-columns: repeat(4, 1fr); background: #141414; border-top: 1px solid var(--border); height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+#helper-root nav.tabs button{ background: none; border: 0; color: var(--faint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; }
+#helper-root nav.tabs button svg{ width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#helper-root nav.tabs button.on{ color: var(--accent); }
+#helper-root nav.tabs button.on svg{ stroke-width: 2.1; }
+#helper-root .toast{ position: absolute; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%); background: var(--text); color: #111; padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 20; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+#helper-root .toast.show{ opacity: 1; }
+#helper-root #login-layar[hidden]{ display: none; }
+#helper-root #login-layar{ position: fixed; inset: 0; z-index: 50; background: #111; display: flex; align-items: center; justify-content: center; padding: 20px; }
+#helper-root #login-form{ width: min(100%, 340px); display: grid; gap: 10px; color: #f2f2f2; }
+#helper-root #login-form input{ padding: 12px; border-radius: 10px; border: 1px solid #333; background: #1b1b1b; color: #f2f2f2; font: inherit; }
+#helper-root{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#111}
+body.helper-mode:not(.demo-locked) #helper-root{display:block}
+body.helper-mode:not(.demo-locked) > .app{display:none!important}
+#helper-tutup{display:none;position:absolute;top:10px;right:10px;z-index:60;padding:8px 12px;border-radius:12px;background:#12171bf0;color:#ffb078;border:1px solid #ffffff26;font:700 12px/1 Inter,-apple-system,sans-serif}
+body.helper-owner #helper-tutup{display:block}
+#helper-buka{display:none;position:fixed;top:12px;right:12px;z-index:40;padding:8px 12px;border-radius:12px;background:#f28b4520;color:#ffb078;border:1px solid #f28b4555;font:700 12px/1 Inter,-apple-system,sans-serif}
+body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka{display:block}
+</style>
+<div id="helper-root">
+<button id="helper-tutup" onclick="sfTutupHelper()">Kembali ke SEMARfarm</button>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">SF</div>
+      <div><div class="bname">SEMAR<span>farm</span></div><div class="bsub">HELPER ACCESS</div></div>
+    </div>
+    <div class="avatar" id="who-av"></div>
+  </header>
+
+  <!-- BERANDA -->
+  <section class="screen active" id="s-beranda">
+    <div class="hero">
+      <div class="hi" id="tanggal"></div>
+      <h2 class="halo">Halo, <span class="nama" id="who-nama"></span></h2>
+      <div class="kata" id="sapa-kata"></div>
+      <div class="dots" id="sapa-dots"></div>
+    </div>
+    <div class="stats">
+      <div class="stat hot"><div class="n" id="st-rusak">0</div><div class="t">Rusak</div></div>
+      <div class="stat warn"><div class="n" id="st-bengkel">0</div><div class="t">Masih di bengkel</div></div>
+      <div class="stat"><div class="n" id="st-pinjam">0</div><div class="t">Dipinjam</div></div>
+    </div>
+    <div class="fill" id="pengingat" style="flex:0 0 auto"></div>
+    <div class="sect"><span class="label">Perlu perhatian</span><span class="muted" id="jml-perhatian"></span></div>
+    <div class="grow"><div class="fill" id="daftar-perhatian"></div></div>
+  </section>
+
+  <!-- KOLAM -->
+  <section class="screen" id="s-kolam">
+    <div class="page-title" id="kolam-head"></div>
+    <div class="grow"><div class="fill" id="kolam-isi"></div></div>
+    <div style="padding-top:10px" id="kolam-foot"></div>
+  </section>
+
+  <!-- BENGKEL -->
+  <section class="screen" id="s-bengkel">
+    <div class="page-title"><div><div class="kicker">Kiriman dan pengambilan</div><h1>Bengkel</h1></div></div>
+    <div class="sect" style="margin-top:0"><span class="label">Sedang di bengkel</span><span class="muted" id="jml-bengkel"></span></div>
+    <div class="fill" id="daftar-bengkel" style="flex:0 0 auto"></div>
+    <div class="sect"><span class="label">Rusak, belum dikirim</span><span class="muted" id="jml-rusak"></span></div>
+    <div class="grow"><div class="fill" id="daftar-rusak"></div></div>
+    <div style="padding-top:10px"><button class="btn primary" id="btn-kirim">Kirim ke bengkel</button></div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section class="screen" id="s-riwayat">
+    <div class="page-title"><div><div class="kicker">Semua kejadian</div><h1>Riwayat</h1></div></div>
+    <div style="padding-bottom:12px"><select class="select" id="r-filter"></select></div>
+    <div class="grow"><div class="timeline" id="r-list"></div></div>
+    <div class="pager">
+      <button class="btn ghost" id="r-prev">Sebelumnya</button>
+      <span class="muted" id="r-info"></span>
+      <button class="btn ghost" id="r-next">Berikutnya</button>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button data-tab="beranda" class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+    <button data-tab="kolam"><svg viewBox="0 0 24 24"><path d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M7 11V5M17 11V5"/></svg>Kolam</button>
+    <button data-tab="bengkel"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5z"/></svg>Bengkel</button>
+    <button data-tab="riwayat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
+  </nav>
+
+  <div class="sheet-bg" id="sheet-bg"></div>
+  <div class="sheet" id="helper-sheet"></div>
+  <div class="toast" id="helper-toast"></div>
+</div>
+</div>
+<button id="helper-buka" onclick="sfBukaHelper(true)">Helper Alat</button>
+<script>
+function sfBukaHelper(modeOwner){
+  document.body.classList.toggle("helper-owner", !!modeOwner);
+  document.body.classList.add("helper-mode");
+  window.scrollTo(0,0);
+}
+function sfTutupHelper(){
+  document.body.classList.remove("helper-mode","helper-owner");
+}
+</script>
+<script>
+(function () {
+  // ===== Konfigurasi =====
+  const NAMA_HELPER = "rady panjol";
+  const KEY = "semarfarm-helper-demo-v12d";
+  const NORMAL = "Normal", RUSAK = "Rusak", BENGKEL = "Di bengkel";
+  const JENIS_OPSI = ["Kincir", "Pompa Robotex", "Pompa Fanbel", "Autofeeder", "Lampu kolam", "Lampu sorot", "Genset", "MCB", "Panel"];
+  const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const BATAS_BENGKEL = 3, BATAS_CEK = 3, PER_HAL = 6, PER_BERANDA = 3;
+  const BLOK = [
+    { kode: "A", nama: "Blok A", jumlah: 6 },
+    { kode: "B", nama: "Blok B", jumlah: 5 },
+    { kode: "C", nama: "Blok C", jumlah: 4 }
+  ];
+
+  // ===== Utilitas waktu =====
+  const now = new Date();
+  const lalu = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9, 0);
+  const tglPendek = d => `${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)}`;
+  const tglJam = d => `${tglPendek(d)}, ${String(d.getHours()).padStart(2,"0")}.${String(d.getMinutes()).padStart(2,"0")}`;
+  const selisih = (a, b) => Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+
+  // Blok dari nama kolam. Pompa (Bis, Anyepan) termasuk Blok A.
+  // Pompa Blok B/C diberi nama "... Blok B (1)" atau "... Blok C", sisanya (Bis lor, Anyepan) dianggap Blok A.
+  const blokDari = nama => { const m = nama.match(/^([ABC])\d/) || nama.match(/Blok ([ABC])/); return m ? m[1] : "A"; };
+  const adalahKolam = nama => /^[ABC]\d/.test(nama);
+
+  // ===== Data contoh =====
+  function dataContoh() {
+    // Blok A = Gubuk Lor: 6 kolam, 4 kincir tiap kolam. Blok B: B1–B3 6 kincir, B4–B5 4 kincir.
+    const K = [
+      "A1 – Kidul Wetan", "A2 – Kidul Kulon", "A3 – Tengah Wetan", "A4 – Tengah Kulon", "A5 – Lor Wetan", "A6 – Lor Kulon",
+      "Bis sisi lor", "Bis sisi kidul", "Anyepan (samping gubuk)",
+      "B1 – Wetan", "B2 – Tengah", "B3 – Kulon", "B4 – Lor", "B5 – Kidul",
+      "C1 – (isi nama)", "C2 – (isi nama)", "C3 – (isi nama)", "C4 – (isi nama)",
+      "Pompa air tawar Blok B", "Bis Blok B (1)", "Bis Blok B (2)", "Pompa air tawar Blok C", "Bis Blok C (perempatan)"
+    ];
+    const mesinAwal = [];
+    let idm = 1;
+    for (let k = 0; k < 6; k++) {
+      for (let n = 1; n <= 4; n++) {
+        mesinAwal.push({ id: idm, jenis: "Kincir " + n, asal: K[k], kolam: K[k], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((idm % 4) + 1), log: [] });
+        idm++;
+      }
+    }
+    const cari = id => mesinAwal.find(x => x.id === id);
+    Object.assign(cari(1), { status: BENGKEL, bengkel: 1, detail: "Dinamo macet, gulungan panas", log: [{ w: lalu(4), t: "Dicatat rusak: dinamo macet" }, { w: lalu(3), t: "Dikirim ke bengkel (kiriman 1)" }] });
+    Object.assign(cari(2), { detail: "Gearbox normal, bearing diganti", cek: lalu(1) });
+    Object.assign(cari(7), { status: BENGKEL, bengkel: 1, detail: "Gearbox bocor, perlu ganti seal", log: [{ w: lalu(3), t: "Dikirim ke bengkel (kiriman 1)" }] });
+    Object.assign(cari(10), { status: RUSAK, detail: "Bearing aus, bunyi kasar", log: [{ w: lalu(0), t: "Dicatat rusak: bearing aus" }] });
+    Object.assign(cari(16), { kolam: K[2], detail: "Bearing baru, gearbox normal", log: [{ w: lalu(2), t: "Dipinjam ke A3 – Tengah Wetan" }] });
+    mesinAwal.push(
+      { id: 25, jenis: "Pompa Anyepan", asal: K[8], kolam: K[8], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
+      { id: 26, jenis: "Pompa Bis Lor", asal: K[6], kolam: K[6], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
+      { id: 27, jenis: "Pompa Bis Kidul", asal: K[7], kolam: K[7], status: RUSAK, bengkel: null, detail: "Motor tidak berputar, cek kabel dan kapasitor", cek: lalu(0), log: [{ w: lalu(0), t: "Dicatat rusak: motor tidak berputar" }] }
+    );
+    // Kincir Blok B: id 28 sampai 53
+    let idB = 28;
+    [9, 10, 11, 12, 13].forEach((ki, bi) => {
+      const jumlah = bi < 3 ? 6 : 4;
+      for (let j = 1; j <= jumlah; j++) {
+        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((j % 3) + 1), log: [] });
+        idB++;
+      }
+    });
+    // Kincir Blok C: 4 kincir tiap kolam, lanjut dari id Blok B
+    [14, 15, 16, 17].forEach(ki => {
+      for (let j = 1; j <= 4; j++) {
+        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((j % 3) + 1), log: [] });
+        idB++;
+      }
+    });
+    // Pompa Blok B (3 unit) dan Blok C (2 unit), tidak terkait kolam
+    mesinAwal.push(
+      { id: idB++, jenis: "Pompa Air Tawar", asal: K[18], kolam: K[18], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[19], kolam: K[19], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[20], kolam: K[20], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
+      { id: idB++, jenis: "Pompa Air Tawar", asal: K[21], kolam: K[21], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[22], kolam: K[22], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] }
+    );
+    Object.assign(cari(30), { status: RUSAK, detail: "Bearing aus, bunyi kasar", log: [{ w: lalu(0), t: "Dicatat rusak: bearing aus" }] });
+    return {
+      kolam: K,
+      nextM: idB, nextB: 2,
+      mesin: mesinAwal,
+      batches: [{ id: 1, tgl: lalu(3), mesin: [1, 7] }],
+      riwayat: [
+        { w: lalu(0), t: "Pompa Bis Kidul · Bis sisi kidul dicatat rusak: motor tidak berputar" },
+        { w: lalu(0), t: "Kincir 2 · A3 – Tengah Wetan dicatat rusak: bearing aus" },
+        { w: lalu(2), t: "Kincir 4 dari A4 dipinjam ke A3 – Tengah Wetan" },
+        { w: lalu(3), t: "Kiriman 1 dibuat: Kincir 1 A1 dan Kincir 3 A2" },
+        { w: lalu(4), t: "Kincir 1 · A1 – Kidul Wetan dicatat rusak: dinamo macet" }
+      ],
+      genset: lalu(3).toISOString()
+    };
+  }
+
+  // ===== Muat & simpan data (Firebase Firestore, satu dokumen berisi semua peralatan) =====
+  // Data dimuat dan disimpan lewat modul Firebase di bawah halaman ini.
+  let D;
+  function muat(teksTersimpan) {
+    D = teksTersimpan ? JSON.parse(teksTersimpan) : dataContoh();
+    revive();
+  }
+  function revive() {
+    D.mesin.forEach(m => { m.cek = new Date(m.cek); m.log.forEach(l => l.w = new Date(l.w)); });
+    D.batches.forEach(b => b.tgl = new Date(b.tgl));
+    D.riwayat.forEach(r => r.w = new Date(r.w));
+    D.genset = new Date(D.genset);
+  }
+  function simpan() {
+    if (window.__helperSimpan) window.__helperSimpan(JSON.stringify(D));
+  }
+
+  // ===== Util =====
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const mById = id => D.mesin.find(m => m.id === id);
+  const bById = id => D.batches.find(b => b.id === id);
+  const dipinjam = m => m.kolam !== m.asal;
+  const inisial = nama => nama.split(" ").filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join("");
+  function toast(msg) { const t = $("helper-toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1500); }
+  function catat(m, teks) {
+    m.log.push({ w: new Date(), t: teks });
+    D.riwayat.unshift({ w: new Date(), t: `${m.jenis} · ${m.kolam} – ${teks}` });
+  }
+  function badge(status) {
+    const k = status === NORMAL ? "ok" : status === RUSAK ? "red" : "warn";
+    return `<span class="badge ${k}">${esc(status)}</span>`;
+  }
+  const barKelas = status => status === NORMAL ? "ok" : status === RUSAK ? "red" : "warn";
+  const ambilTeks = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+  // ===== Navigasi =====
+  let kolamPilih = null;
+  let denahAktif = false;
+  let blokPilih = "A";
+  let zoomDenah = 1;
+  function tampil(nama) {
+    if (nama !== "kolam") denahAktif = false;
+    document.querySelectorAll("#helper-root .screen").forEach(s => s.classList.toggle("active", s.id === "s-" + nama));
+    document.querySelectorAll("#helper-root nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === nama));
+    closeSheet();
+    if (nama === "beranda") renderBeranda();
+    if (nama === "kolam") renderKolam();
+    if (nama === "bengkel") renderBengkel();
+    if (nama === "riwayat") renderRiwayat();
+  }
+  document.querySelectorAll("#helper-root nav.tabs button").forEach(b => b.addEventListener("click", () => { if (b.dataset.tab === "kolam") { kolamPilih = null; denahAktif = false; } tampil(b.dataset.tab); }));
+  function refresh() { ["beranda","kolam","bengkel","riwayat"].forEach(n => { if ($("s-" + n).classList.contains("active")) tampil(n); }); }
+
+  // ===== Perhatian otomatis =====
+  function daftarPerhatian() {
+    const hasil = [];
+    D.mesin.filter(m => m.status === RUSAK).forEach(m => hasil.push({ tipe: "m", id: m.id, judul: `${m.jenis} ${m.kolam} rusak`, sub: m.detail + " · belum dikirim", warn: false }));
+    D.batches.forEach(b => {
+      const d = selisih(now, b.tgl);
+      if (d >= BATAS_BENGKEL) hasil.push({ tipe: "b", id: b.id, judul: `Kiriman ${b.id} sudah ${d} hari di bengkel`, sub: `${b.mesin.length} mesin menunggu diambil`, warn: true });
+    });
+    D.kolam.forEach((k, i) => {
+      if (!adalahKolam(k)) return;
+      const ms = D.mesin.filter(m => m.kolam === k);
+      if (!ms.length) return;
+      const terlama = Math.max(...ms.map(m => selisih(now, m.cek)));
+      if (terlama >= BATAS_CEK) hasil.push({ tipe: "k", id: i, judul: `${k} belum dicek ${terlama} hari`, sub: `${ms.length} mesin di kolam ini`, warn: true });
+    });
+    return hasil;
+  }
+  function bukaPerhatian(tipe, id) {
+    if (tipe === "m") openMesin(id);
+    if (tipe === "b") openBatch(id);
+    if (tipe === "k") { kolamPilih = D.kolam[id]; tampil("kolam"); }
+  }
+  const itemPerhatian = p => `
+    <button class="item" data-go="${p.tipe}:${p.id}">
+      <span class="bar ${p.warn ? "warn" : "red"}"></span>
+      <div class="body"><div class="title">${esc(p.judul)}</div><div class="meta">${esc(p.sub)}</div></div>
+      <span class="chev">›</span>
+    </button>`;
+
+  // ===== BERANDA =====
+  function renderBeranda() {
+    $("tanggal").textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+    $("st-rusak").textContent = D.mesin.filter(m => m.status === RUSAK).length;
+    $("st-bengkel").textContent = D.mesin.filter(m => m.status === BENGKEL).length;
+    $("st-pinjam").textContent = D.mesin.filter(dipinjam).length;
+    const sisa = 7 - selisih(now, D.genset);
+    $("pengingat").innerHTML = `
+      <div class="remind ${sisa > 0 ? "ok" : ""}">
+        <div style="display:flex;align-items:center;min-width:0"><span class="dot"></span>
+          <div><div class="ttl">Pemanasan genset</div>
+          <div class="sub">${sisa <= 0 ? "Lewat jadwal " + Math.abs(sisa) + " hari" : "Jadwal " + sisa + " hari lagi"}</div></div></div>
+        <button class="btn sm" data-aksi="genset">Sudah</button>
+      </div>`;
+    const list = daftarPerhatian();
+    $("jml-perhatian").textContent = list.length ? `${list.length} hal` : "";
+    $("daftar-perhatian").innerHTML = list.length ? list.slice(0, PER_BERANDA).map(itemPerhatian).join("") +
+        (list.length > PER_BERANDA ? `<button class="btn ghost" id="btn-semua" style="width:100%;text-align:center">Lihat semua (${list.length})</button>` : "")
+      : `<div class="empty">Semua mesin normal. Tidak ada yang perlu perhatian.</div>`;
+  }
+  $("pengingat").addEventListener("click", e => {
+    if (!e.target.closest("button[data-aksi]")) return;
+    D.genset = new Date(); simpan(); toast("Pemanasan genset dicatat"); renderBeranda();
+  });
+  $("daftar-perhatian").addEventListener("click", e => {
+    if (e.target.closest("#btn-semua")) { openSemuaPerhatian(); return; }
+    const b = e.target.closest("button[data-go]"); if (!b) return;
+    const [tipe, id] = b.dataset.go.split(":");
+    bukaPerhatian(tipe, Number(id));
+  });
+  function openSemuaPerhatian() {
+    const list = daftarPerhatian();
+    openSheet(`
+      <div><div class="sheet-title">Perlu perhatian</div><div class="muted">${list.length} hal</div></div>
+      ${list.map(itemPerhatian).join("")}
+      <button class="btn ghost" data-act="tutup">Tutup</button>`);
+  }
+
+  // ===== DENAH =====
+  const WARNA_STATUS = {
+    [NORMAL]: ["#97C459", "#3B6D11", "#173404"],
+    [BENGKEL]: ["#FAC775", "#854F0B", "#412402"],
+    [RUSAK]: ["#F09595", "#A32D2D", "#501313"]
+  };
+  const WARNA_AUTOFEEDER = "#B4B2A9";
+  // Penanda status: kincir ikon sama, tanda kecil di pojok kanan bawah (centang / kunci inggris / silang)
+  const BADGE = {
+    [NORMAL]: { bg: "#3B6D11", ikon: (x, y) => `<path d="M${x-3} ${y} L${x-1} ${y+2.2} L${x+3} ${y-2.4}" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` },
+    [BENGKEL]: { bg: "#EF9F27", ikon: (x, y) => `<g transform="rotate(45 ${x} ${y})"><rect x="${x-1.1}" y="${y-3.6}" width="2.2" height="7.2" rx="1.1" fill="#2b2b2b"/><circle cx="${x}" cy="${y-3.6}" r="1.9" fill="#2b2b2b"/></g>` },
+    [RUSAK]: { bg: "#E24B4A", ikon: (x, y) => `<path d="M${x-2.2} ${y-2.2} L${x+2.2} ${y+2.2} M${x+2.2} ${y-2.2} L${x-2.2} ${y+2.2}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>` }
+  };
+  const badgeStatus = (cx, cy, status, rb = 6) => {
+    const b = BADGE[status] || BADGE[NORMAL];
+    return `<circle cx="${cx}" cy="${cy}" r="${rb}" fill="${b.bg}" stroke="#2b2b2b" stroke-width="1"/>${b.ikon(cx, cy)}`;
+  };
+  // Ikon denah: kincir tampak atas (8 baling-baling, as berisi nomor), pompa (motor + pipa), gubuk (atap pintu oranye)
+  const ikonKincir = (cx, cy, r, label) => {
+    let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a3a3a" stroke="#f2f2f2" stroke-width="1"/>`;
+    for (let k = 0; k < 8; k++) g += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#f2f2f2" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#2b2b2b" stroke="#f2f2f2" stroke-width="0.8"/>`;
+    if (label) g += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="600" fill="#f2f2f2">${label}</text>`;
+    return g;
+  };
+  const ikonPompa = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#2b2b2b" stroke="#f2f2f2" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${r * 0.4}" fill="#E8772E"/><path d="M${cx + r - 1} ${cy} H${cx + r + 6} V${cy + r - 2}" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round"/>`;
+  const ikonGubuk = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#202020" stroke="#f2f2f2" stroke-width="1.5"/><rect x="${x + w / 2 - 5}" y="${y + h - 3}" width="10" height="3" fill="#E8772E"/>`;
+  const titikStatus = (cx, cy, m, label, r) => {
+    const rad = r || 11;
+    const bx = cx + rad * 0.7, by = cy + rad * 0.7;
+    return `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonKincir(cx, cy, rad, label)}${badgeStatus(bx, by, m.status, 6)}</g>`;
+  };
+  const titikPompa = (cx, cy, m) => `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonPompa(cx, cy, 11)}${badgeStatus(cx + 8, cy + 8, m.status, 6)}</g>`;
+  const kosongSvg = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5c5c5c" stroke-width="1" stroke-dasharray="3 3"/>`;
+
+  function gambarDenah() {
+    return blokPilih === "B" ? gambarDenahB2() : blokPilih === "C" ? gambarDenahC() : gambarDenahA();
+  }
+
+  // Denah Blok A: gubuk di bawah, utara di bawah
+  function gambarDenahA() {
+    // Posisi kolam: A1 A2 / A3 A4 / A5 A6 dari atas; gubuk di bawah (utara di bawah)
+    const POS = [[12,110],[212,110],[12,300],[212,300],[12,490],[212,490]];
+    const DXA = [20,136,20,136], DYA = [40,40,110,110];
+    let s = `<svg viewBox="0 0 380 760" width="100%" role="img" aria-label="Denah Blok A, gubuk lor di bawah">`;
+    s += badgeStatus(20, 40, NORMAL, 8) + `<text x="34" y="40" dominant-baseline="central" font-size="12" fill="#8c8c8c">Normal</text>`;
+    s += badgeStatus(110, 40, BENGKEL, 8) + `<text x="124" y="40" dominant-baseline="central" font-size="12" fill="#8c8c8c">Di bengkel</text>`;
+    s += badgeStatus(220, 40, RUSAK, 8) + `<text x="234" y="40" dominant-baseline="central" font-size="12" fill="#8c8c8c">Rusak</text>`;
+    s += `<line x1="12" y1="66" x2="40" y2="66" stroke="${WARNA_AUTOFEEDER}" stroke-width="4" stroke-linecap="round"/><text x="48" y="66" dominant-baseline="central" font-size="12" fill="#8c8c8c">Autofeeder</text>`;
+    s += `<circle cx="150" cy="66" r="8" fill="none" stroke="#5c5c5c" stroke-width="1" stroke-dasharray="3 3"/><text x="164" y="66" dominant-baseline="central" font-size="12" fill="#8c8c8c">Dipinjam ke kolam lain</text>`;
+    s += `<rect x="180" y="105" width="20" height="565" rx="4" fill="#262626"/>`;
+    s += `${ikonGubuk(140, 670, 100, 50)}<text x="190" y="695" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#f2f2f2">Gubuk lor</text>`;
+    s += `<line x1="28" y1="650" x2="28" y2="684" stroke="#8c8c8c" stroke-width="1.5"/><polygon points="22,682 34,682 28,692" fill="#8c8c8c"/><text x="28" y="708" text-anchor="middle" font-size="12" fill="#8c8c8c">Utara</text>`;
+    [[25, 264, 695, "Pompa Anyepan"], [26, 190, 470, "Bis lor"], [27, 190, 280, "Bis kidul"]].forEach(([id, x, y, lbl]) => {
+      const m = mById(id); if (!m) return;
+      s += titikPompa(x, y, m);
+      if (id === 25) s += `<text x="${x}" y="${y - 41}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8c8c8c">${lbl}</text>`;
+      else s += `<text x="${x + 20}" y="${y}" dominant-baseline="central" font-size="12" fill="#8c8c8c">${lbl}</text>`;
+    });
+    D.kolam.slice(0, 6).forEach((nama, k) => {
+      const [x0, y0] = POS[k];
+      const bagian = nama.split(" – ");
+      const kode = bagian[0];
+      const nm = bagian.slice(1).join(" – ");
+      s += `<rect x="${x0}" y="${y0}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<text x="${x0 + 78}" y="${y0 + 22}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(kode)}</text>`;
+      if (nm) s += `<text x="${x0 + 78}" y="${y0 + 42}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8c8c8c">${esc(nm)}</text>`;
+      const kiri = x0 < 100;
+      const xa = kiri ? x0 + 170 : x0 - 14, xb = kiri ? x0 + 108 : x0 + 48;
+      s += `<line x1="${xa}" y1="${y0 + 75}" x2="${xb}" y2="${y0 + 75}" stroke="${WARNA_AUTOFEEDER}" stroke-width="4" stroke-linecap="round"/><circle cx="${xb}" cy="${y0 + 75}" r="5" fill="${WARNA_AUTOFEEDER}"/>`;
+      for (let n = 1; n <= 4; n++) {
+        const m = mById(k * 4 + n);
+        const cx = x0 + DXA[n - 1], cy = y0 + DYA[n - 1];
+        if (!m) continue;
+        s += m.kolam === nama ? titikStatus(cx, cy, m, n) : kosongSvg(cx, cy, 10);
+      }
+      const masuk = D.mesin.filter(m => m.kolam === nama && !(m.id >= k * 4 + 1 && m.id <= k * 4 + 4));
+      masuk.forEach((m, i) => { s += titikStatus(x0 + 40 + i * 40, y0 + 135, m, ""); });
+    });
+    s += `</svg>`;
+    return s;
+  }
+
+  // Denah Blok B: gubuk kidul di barat B1, utara di atas, kincir 1–4 di pojok, 5 dan 6 di samping
+  // Ukuran dibuat setara denah Blok A supaya huruf dan kincir enak dilihat di HP
+  // Versi ukuran petak seperti Blok A (156 x 150), label di dalam petak, digeser bila layar sempit
+  function gambarDenahB2() {
+    const POSB = [[90,70],[276,70],[462,70],[90,270],[90,470]];
+    const TIT6 = [[25,25],[125,25],[25,125],[125,125],[43,43],[102,105]];
+    const TIT4 = [[25,25],[125,25],[25,125],[125,125]];
+    const cariKolam = i => D.kolam.find(k => k.startsWith("B" + (i + 1) + " "));
+
+    let s = `<svg viewBox="0 0 640 670" width="640" height="670" role="img" aria-label="Denah Blok B, gubuk kidul di barat B1, utara di atas">`;
+    s += badgeStatus(16, 18, NORMAL, 7) + `<text x="28" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Normal</text>`;
+    s += badgeStatus(104, 18, BENGKEL, 7) + `<text x="116" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Di bengkel</text>`;
+    s += badgeStatus(222, 18, RUSAK, 7) + `<text x="234" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Rusak</text>`;
+    s += `${ikonPompa(310, 18, 7)}<text x="322" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Bis</text>`;
+
+    s += `<line x1="600" y1="62" x2="600" y2="38" stroke="#8c8c8c" stroke-width="1.5"/><polygon points="594,40 606,40 600,30" fill="#8c8c8c"/><text x="590" y="50" text-anchor="end" dominant-baseline="central" font-size="12" fill="#8c8c8c">Utara</text>`;
+    // Pompa air tawar di utara gubuk kidul
+    s += `${ikonPompa(43, 44, 12)}<text x="43" y="66" text-anchor="middle" font-size="11" fill="#8c8c8c">Pompa air tawar</text>`;
+
+    s += `<rect x="80" y="222" width="400" height="46" rx="6" fill="#1f1f1f"/><rect x="80" y="422" width="190" height="46" rx="6" fill="#1f1f1f"/>`;
+
+    s += `${ikonGubuk(8, 70, 70, 150)}`;
+    s += `<text x="43" y="140" text-anchor="middle" font-size="13" fill="#f2f2f2">Gubuk</text><text x="43" y="158" text-anchor="middle" font-size="13" fill="#f2f2f2">Kidul</text>`;
+
+    POSB.forEach(([x, y], i) => {
+      const nama = cariKolam(i);
+      const kode = "B" + (i + 1);
+      const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
+      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
+      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
+
+      const pts = i < 3 ? TIT6 : TIT4;
+      const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
+      pts.forEach((p, j) => {
+        const cx = x + p[0], cy = y + p[1];
+        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 10);
+        else s += kosongSvg(cx, cy, 10);
+      });
+    });
+
+    // Autofeeder: garis dari celah antar petak masuk ke dalam kolam (perkiraan, sama dengan pola Blok A)
+    [[246,210,145],[276,312,145],[462,498,145],[246,210,345],[246,210,545]].forEach(([a, b, y]) => {
+      s += `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${WARNA_AUTOFEEDER}" stroke-width="4" stroke-linecap="round"/><circle cx="${b}" cy="${y}" r="5" fill="${WARNA_AUTOFEEDER}"/>`;
+    });
+    s += `${ikonPompa(447, 245, 12)}`;
+    s += `${ikonPompa(261, 445, 12)}`;
+
+    s += `<text x="320" y="655" text-anchor="middle" font-size="12" fill="#5c5c5c">Posisi autofeeder dan pompa Blok B masih perkiraan</text>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  // Denah Blok C: 4 kolam tersusun 2 x 2, gaya sama dengan Blok A dan B
+  function gambarDenahC() {
+    const POSC = [[20,50],[200,50],[20,250],[200,250]];
+    const cariKolam = i => D.kolam.find(k => k.startsWith("C" + (i + 1) + " "));
+    let s = `<svg viewBox="0 0 460 520" width="460" height="520" role="img" aria-label="Denah Blok C, empat kolam">`;
+    s += badgeStatus(16, 18, NORMAL, 7) + `<text x="28" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Normal</text>`;
+    s += badgeStatus(104, 18, BENGKEL, 7) + `<text x="116" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Di bengkel</text>`;
+    s += badgeStatus(222, 18, RUSAK, 7) + `<text x="234" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Rusak</text>`;
+    // Jalan akses berbentuk perempatan di tengah kolam
+    s += `<rect x="0" y="208" width="380" height="34" rx="4" fill="#1f1f1f"/><rect x="176" y="20" width="24" height="390" rx="4" fill="#1f1f1f"/>`;
+    POSC.forEach(([x, y], i) => {
+      const nama = cariKolam(i);
+      const kode = "C" + (i + 1);
+      const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
+      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
+      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
+    });
+    const ptsC = [[25,25],[125,25],[25,125],[125,125]];
+    POSC.forEach(([x, y], i) => {
+      const nama = cariKolam(i);
+      const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
+      ptsC.forEach((p, j) => {
+        const cx = x + p[0], cy = y + p[1];
+        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 10);
+        else s += kosongSvg(cx, cy, 10);
+      });
+    });
+    // Autofeeder: garis dari jalan akses masuk ke dalam kolam (perkiraan, sama dengan pola Blok A)
+    [[176,140,125],[200,236,125],[176,140,325],[200,236,325]].forEach(([a, b, y]) => {
+      s += `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${WARNA_AUTOFEEDER}" stroke-width="4" stroke-linecap="round"/><circle cx="${b}" cy="${y}" r="5" fill="${WARNA_AUTOFEEDER}"/>`;
+    });
+    // Pompa bis di tengah perempatan jalan akses
+    s += `${ikonPompa(188, 225, 12)}`;
+    // Gubuk rubet di sisi kanan C4
+    s += `${ikonGubuk(380, 250, 70, 150)}`;
+    s += `<text x="415" y="320" text-anchor="middle" font-size="13" fill="#f2f2f2">Gubuk</text><text x="415" y="338" text-anchor="middle" font-size="13" fill="#f2f2f2">Rubet</text>`;
+    // Di bawah gubuk rubet: pompa air tawar dan arah utara (menghadap ke bawah)
+    s += `${ikonPompa(415, 425, 12)}`;
+    s += `<text x="415" y="452" text-anchor="middle" font-size="11" fill="#8c8c8c">Pompa air tawar</text>`;
+    s += `<line x1="415" y1="468" x2="415" y2="492" stroke="#8c8c8c" stroke-width="1.5"/><polygon points="409,490 421,490 415,500" fill="#8c8c8c"/><text x="415" y="514" text-anchor="middle" font-size="12" fill="#8c8c8c">Utara</text>`;
+    s += `<text x="200" y="500" text-anchor="middle" font-size="11" fill="#5c5c5c">Posisi autofeeder Blok C masih perkiraan</text>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  function gambarDenahB() {
+    const PETAK = 100;
+    const POSB = [[90,70],[210,70],[330,70],[90,220],[90,370]];
+    const TIT6 = [[17,17],[83,17],[17,83],[83,83],[29,29],[68,70]];
+    const TIT4 = [[17,17],[83,17],[17,83],[83,83]];
+    const cariKolam = i => D.kolam.find(k => k.startsWith("B" + (i + 1) + " "));
+
+    let s = `<svg viewBox="0 0 440 520" width="100%" role="img" aria-label="Denah Blok B, gubuk kidul di barat B1, utara di atas">`;
+    // Legenda
+    s += `<circle cx="16" cy="18" r="7" fill="#97C459" stroke="#3B6D11" stroke-width="0.5"/><text x="28" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Normal</text>`;
+    s += `<circle cx="100" cy="18" r="7" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/><text x="112" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Di bengkel</text>`;
+    s += `<circle cx="206" cy="18" r="7" fill="#F09595" stroke="#A32D2D" stroke-width="0.5"/><text x="218" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Rusak</text>`;
+    s += `<circle cx="284" cy="18" r="7" fill="#f2f2f2" stroke="#8c8c8c" stroke-width="0.5"/><text x="296" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Bis</text>`;
+
+    // Utara di kiri atas
+    s += `<line x1="30" y1="62" x2="30" y2="38" stroke="#8c8c8c" stroke-width="1.5"/><polygon points="24,40 36,40 30,30" fill="#8c8c8c"/><text x="42" y="50" dominant-baseline="central" font-size="11" fill="#8c8c8c">Utara</text>`;
+
+    // Pematang
+    s += `<rect x="80" y="172" width="350" height="46" rx="6" fill="#1f1f1f"/><rect x="80" y="322" width="130" height="46" rx="6" fill="#1f1f1f"/>`;
+
+    // Gubuk Kidul di sisi barat B1
+    s += `<rect x="8" y="70" width="70" height="100" rx="10" fill="#202020" stroke="#303030" stroke-width="0.5"/>`;
+    s += `<text x="43" y="115" text-anchor="middle" font-size="12" fill="#f2f2f2">Gubuk</text><text x="43" y="131" text-anchor="middle" font-size="12" fill="#f2f2f2">Kidul</text>`;
+
+    POSB.forEach(([x, y], i) => {
+      const nama = cariKolam(i);
+      const kode = "B" + (i + 1);
+      const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
+      s += `<rect x="${x}" y="${y}" width="${PETAK}" height="${PETAK}" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<text x="${x + PETAK / 2}" y="${y - 14}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
+      s += `<text x="${x + PETAK / 2}" y="${y - 30}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
+
+      const pts = i < 3 ? TIT6 : TIT4;
+      const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
+      pts.forEach((p, j) => {
+        const cx = x + p[0], cy = y + p[1];
+        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 8);
+        else s += kosongSvg(cx, cy, 8);
+      });
+    });
+
+    // Bis di pojok pertemuan pematang
+    s += `<circle cx="320" cy="195" r="12" fill="#f2f2f2"/><text x="320" y="195" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#111111">Bis</text>`;
+    s += `<circle cx="200" cy="345" r="12" fill="#f2f2f2"/><text x="200" y="345" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#111111">Bis</text>`;
+
+    s += `<text x="220" y="500" text-anchor="middle" font-size="11" fill="#5c5c5c">Autofeeder dan pompa Blok B belum diisi</text>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  // ===== KOLAM =====
+  function renderKolam() {
+    if (denahAktif) {
+      const ikonZoom = true
+        ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>`
+        : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg>`;
+      $("kolam-head").innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-end;width:100%;gap:10px"><div><button class="back" id="k-denah-tutup">‹ Semua kolam</button><h1 style="font-size:19px">Denah Blok ${blokPilih}</h1></div><div style="display:flex;gap:6px;flex:0 0 auto"><button class="btn sm" id="k-zoom-kecil" aria-label="Perkecil denah" style="flex:0 0 auto;width:36px;height:36px;padding:0;font-size:18px">−</button><button class="btn sm" id="k-zoom" aria-label="Kembali ke ukuran normal" style="flex:0 0 auto;display:grid;place-items:center;width:36px;height:36px;padding:0">${ikonZoom}</button><button class="btn sm" id="k-zoom-besar" aria-label="Perbesar denah" style="flex:0 0 auto;width:36px;height:36px;padding:0;font-size:18px">+</button></div></div>`;
+      $("kolam-isi").innerHTML = `<div style="overflow:auto;flex:1;min-height:0">${gambarDenah()}</div>`;
+      $("kolam-foot").innerHTML = `<div class="muted" style="text-align:center;font-size:12px">Ketuk kincir atau pompa untuk membuka riwayatnya.</div>`;
+      const svgDenah = $("kolam-isi").querySelector("svg");
+      if (svgDenah) {
+        if (zoomDenah === 1) svgDenah.style.width = "";
+        else svgDenah.style.width = blokPilih === "B" ? Math.round(640 * zoomDenah) + "px" : blokPilih === "C" ? Math.round(460 * zoomDenah) + "px" : (zoomDenah * 100) + "%";
+      }
+      return;
+    }
+    if (!kolamPilih) {
+      const daftar = D.kolam.filter(k => adalahKolam(k) && blokDari(k) === blokPilih);
+      const pompaBlok = D.mesin.filter(m => !adalahKolam(m.kolam) && blokDari(m.kolam) === blokPilih);
+      $("kolam-head").innerHTML = `<div><div class="kicker">Pilih kolam</div><h1>Kolam</h1></div><div class="row" style="flex:0 0 auto;gap:8px"><button class="btn sm" id="k-denah">Denah</button><button class="btn sm" id="k-tambah-kolam">+ Kolam</button></div>`;
+      $("kolam-isi").innerHTML = `
+        <div class="blok">${BLOK.map(b => `<button class="${b.kode === blokPilih ? "on" : ""}" data-blok="${b.kode}"><b>${b.nama}</b><span>${b.jumlah} kolam</span></button>`).join("")}</div>
+        <div class="fill" style="overflow-y:auto;flex:1;min-height:0">
+        ${daftar.length ? daftar.map(k => {
+          const ms = D.mesin.filter(m => m.kolam === k);
+          const rusak = ms.filter(m => m.status !== NORMAL).length;
+          return `<button class="item" data-kolam="${esc(k)}">
+            <span class="bar ${rusak ? "red" : "ok"}"></span>
+            <div class="body"><div class="title">${esc(k)}</div><div class="meta">${ms.length} mesin di kolam ini</div></div>
+            ${rusak ? `<span class="badge red">${rusak} bermasalah</span>` : `<span class="badge ok">Normal</span>`}
+          </button>`;
+        }).join("") : `<div class="empty">Belum ada kolam di blok ini. Tekan + Kolam untuk menambah.</div>`}
+        ${pompaBlok.length ? `<div class="sect"><span class="label">Pompa</span><span class="muted">${pompaBlok.length}</span></div>` + pompaBlok.map(m => `
+          <button class="item" data-mesin="${m.id}">
+            <span class="bar ${barKelas(m.status)}"></span>
+            <div class="body"><div class="title">${esc(m.kolam)}</div><div class="meta">${esc(m.jenis)} · ${esc(m.detail)}</div></div>
+            ${badge(m.status)}
+          </button>`).join("") : ""}
+        </div>`;
+      $("kolam-foot").innerHTML = "";
+      return;
+    }
+    const ms = D.mesin.filter(m => m.kolam === kolamPilih);
+    const keluar = D.mesin.filter(m => m.asal === kolamPilih && dipinjam(m));
+    $("kolam-head").innerHTML = `<div><button class="back" id="k-back">‹ Semua kolam</button><h1 style="font-size:19px">${esc(kolamPilih)}</h1></div>`;
+    $("kolam-isi").innerHTML = `
+      <div class="sect" style="margin-top:6px"><span class="label">Mesin di kolam ini</span><span class="muted">${ms.length}</span></div>
+      ${ms.map(m => `
+        <button class="item" data-mesin="${m.id}">
+          <span class="bar ${barKelas(m.status)}"></span>
+          <div class="body"><div class="title">${esc(m.jenis)}${dipinjam(m) ? " · pinjaman" : ""}</div>
+            <div class="meta">${esc(m.detail)} · dicek ${selisih(now, m.cek) === 0 ? "hari ini" : selisih(now, m.cek) + " hari lalu"}</div></div>
+          ${badge(m.status)}
+        </button>`).join("") || `<div class="empty">Belum ada alat di kolam ini.</div>`}
+      ${keluar.length ? `<div class="sect"><span class="label">Dipinjam ke kolam lain</span><span class="muted">${keluar.length}</span></div>
+        ${keluar.map(m => `<div class="item"><span class="bar acc"></span><div class="body"><div class="title">${esc(m.jenis)}</div><div class="meta">Sekarang di ${esc(m.kolam)}</div></div></div>`).join("")}` : ""}`;
+    $("kolam-foot").innerHTML = `<div class="row"><button class="btn" id="k-tambah-alat">+ Alat</button><button class="btn primary" id="k-cek">Tandai sudah dicek</button></div>`;
+  }
+  $("s-kolam").addEventListener("click", e => {
+    const blok = e.target.closest("[data-blok]");
+    if (blok) { blokPilih = blok.dataset.blok; renderKolam(); return; }
+    if (e.target.closest("#k-denah")) { denahAktif = true; renderKolam(); return; }
+    if (e.target.closest("#k-denah-tutup")) { denahAktif = false; renderKolam(); return; }
+    if (e.target.closest("#k-zoom")) { zoomDenah = 1; renderKolam(); return; }
+    if (e.target.closest("#k-zoom-kecil")) { zoomDenah = Math.max(0.5, +(zoomDenah / 1.25).toFixed(2)); renderKolam(); return; }
+    if (e.target.closest("#k-zoom-besar")) { zoomDenah = Math.min(2.5, +(zoomDenah * 1.25).toFixed(2)); renderKolam(); return; }
+    const dot = e.target.closest("[data-dot]"); if (dot) { openMesin(Number(dot.dataset.dot)); return; }
+    if (e.target.closest("#k-back")) { kolamPilih = null; renderKolam(); return; }
+    if (e.target.closest("#k-tambah-kolam")) { openTambahKolam(); return; }
+    if (e.target.closest("#k-tambah-alat")) { openTambahAlat(); return; }
+    if (e.target.closest("#k-cek")) {
+      D.mesin.filter(m => m.kolam === kolamPilih).forEach(m => m.cek = new Date());
+      simpan(); toast("Kolam ditandai sudah dicek"); renderKolam(); return;
+    }
+    const k = e.target.closest("button[data-kolam]"); if (k) { kolamPilih = k.dataset.kolam; renderKolam(); return; }
+    const m = e.target.closest("button[data-mesin]"); if (m) openMesin(Number(m.dataset.mesin));
+  });
+
+  // ===== SHEET =====
+  function openSheet(html) {
+    $("helper-sheet").innerHTML = `<div class="grip"></div><div class="sheet-body">${html}</div>`;
+    $("sheet-bg").classList.add("show"); $("helper-sheet").classList.add("show");
+  }
+  function closeSheet() { $("helper-sheet").classList.remove("show"); $("sheet-bg").classList.remove("show"); }
+  $("sheet-bg").addEventListener("click", closeSheet);
+
+  function openMesin(id) {
+    const m = mById(id); if (!m) return;
+    const kiriman = m.bengkel ? bById(m.bengkel) : null;
+    const tombol = [];
+    if (m.status === NORMAL) tombol.push(`<button class="btn" data-act="rusak-buka" data-m="${m.id}">Catat kerusakan</button>`);
+    if (m.status === RUSAK) tombol.push(`<button class="btn" data-act="normal" data-m="${m.id}">Tandai normal</button>`);
+    if (m.status === NORMAL && !dipinjam(m)) tombol.push(`<button class="btn" data-act="pinjam-buka" data-m="${m.id}">Pinjamkan ke kolam lain</button>`);
+    if (dipinjam(m) && m.status !== BENGKEL) tombol.push(`<button class="btn primary" data-act="kembali" data-m="${m.id}">Kembalikan ke ${esc(m.asal)}</button>`);
+    openSheet(`
+      <div><div class="muted">${esc(m.kolam)}</div><div class="sheet-title">${esc(m.jenis)}</div></div>
+      <div class="kv">
+        <div>Status</div><div>${esc(m.status)}${kiriman ? " · kiriman " + kiriman.id : ""}</div>
+        <div>Kondisi</div><div>${esc(m.detail) || "-"}</div>
+        <div>Asal</div><div>${esc(m.asal)}</div>
+        <div>Sekarang</div><div>${esc(m.kolam)}</div>
+        <div>Terakhir dicek</div><div>${tglPendek(m.cek)}</div>
+      </div>
+      ${tombol.join("")}
+      <button class="btn" data-act="cek" data-m="${m.id}">Tandai sudah dicek</button>
+      ${m.log.length ? `<div class="log">${m.log.slice().reverse().map(x => `<div>${tglJam(x.w)} · ${esc(x.t)}</div>`).join("")}</div>` : ""}
+      <button class="btn ghost" data-act="tutup">Tutup</button>`);
+  }
+
+  function openRusakBuka(id) {
+    const m = mById(id);
+    openSheet(`
+      <div><div class="sheet-title">Catat kerusakan</div>
+      <div class="muted">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
+      <div class="field"><div class="label">Kondisi atau kerusakan</div>
+        <textarea id="in-kondisi" placeholder="contoh: dinamo macet saat jadwal pakan, bunyi kasar">${esc(m.detail)}</textarea></div>
+      <button class="btn primary" data-act="rusak-go" data-m="${m.id}">Simpan kerusakan</button>
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
+
+  function openPinjam(id) {
+    const m = mById(id);
+    const lain = D.kolam.filter(k => adalahKolam(k) && k !== m.kolam);
+    openSheet(`
+      <div><div class="sheet-title">Pinjamkan ${esc(m.jenis)}</div>
+      <div class="muted">Dari ${esc(m.kolam)}. Pinjaman searah, tanpa balasan.</div></div>
+      ${lain.length ? `<div class="chips">${lain.map(k => `<button class="chip" data-act="pinjam-go" data-m="${m.id}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>` : `<div class="empty">Belum ada kolam lain.</div>`}
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
+
+  function openKirim() {
+    const rusak = D.mesin.filter(m => m.status === RUSAK);
+    if (!rusak.length) { toast("Tidak ada mesin rusak"); return; }
+    openSheet(`
+      <div><div class="sheet-title">Kirim ke bengkel</div>
+      <div class="muted">Pilih mesin yang dibawa dalam satu kiriman. Biasanya 2–4 mesin.</div></div>
+      ${rusak.map(m => `<label class="pick"><input type="checkbox" name="kirim" value="${m.id}" checked><div><div class="t">${esc(m.jenis)} · ${esc(m.kolam)}</div><div class="s">${esc(ambilTeks(m.detail, 60))}</div></div></label>`).join("")}
+      <button class="btn primary" data-act="kirim-go">Kirim kiriman</button>
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
+
+  function openBatch(id) {
+    const b = bById(id); if (!b) return;
+    openSheet(`
+      <div><div class="sheet-title">Kiriman ${b.id} di bengkel</div>
+      <div class="muted">Dikirim ${tglJam(b.tgl)} · ${b.mesin.length} mesin</div></div>
+      <div class="muted">Centang mesin yang sudah diambil. Yang belum tetap di bengkel.</div>
+      ${b.mesin.map(mid => { const m = mById(mid); return `<label class="pick"><input type="checkbox" name="ambil" value="${m.id}" checked><div><div class="t">${esc(m.jenis)} · ${esc(m.kolam)}</div><div class="s">${esc(ambilTeks(m.detail, 60))}</div></div></label>`; }).join("")}
+      <div class="field"><div class="label">Catatan perbaikan (opsional)</div>
+        <input type="text" id="in-perbaikan" placeholder="contoh: dinamo sudah digulung ulang, uji jalan normal" style="width:100%;background:var(--surface-2);border:1px solid var(--border-2);border-radius:12px;padding:12px 13px"></div>
+      <button class="btn primary" data-act="ambil-go" data-b="${b.id}">Tandai sudah diambil</button>
+      <button class="btn ghost" data-act="tutup">Tutup</button>`);
+  }
+
+  function openTambahKolam() {
+    openSheet(`
+      <div><div class="sheet-title">Tambah kolam</div>
+      <div class="muted">Pakai kode blok dan nama kolam lengkap, misalnya B1 – Nama kolam.</div></div>
+      <div class="field"><input type="text" id="in-kolam" placeholder="contoh: B1 – Nama kolam"></div>
+      <button class="btn primary" data-act="kolam-go">Simpan kolam</button>
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
+
+  let draftAlat = { jenis: "", status: NORMAL };
+  function openTambahAlat() {
+    draftAlat = { jenis: "", status: NORMAL };
+    renderTambahAlat();
+  }
+  function renderTambahAlat() {
+    openSheet(`
+      <div><div class="sheet-title">Tambah alat</div>
+      <div class="muted">Di ${esc(kolamPilih)}</div></div>
+      <div class="label">Jenis alat</div>
+      <div class="chips">${JENIS_OPSI.map(j => `<button class="chip ${draftAlat.jenis === j ? "on" : ""}" data-act="ta-jenis" data-v="${esc(j)}">${esc(j)}</button>`).join("")}</div>
+      <div class="label">Status awal</div>
+      <div class="chips">
+        <button class="chip ${draftAlat.status === NORMAL ? "on" : ""}" data-act="ta-status" data-v="${NORMAL}">Normal</button>
+        <button class="chip ${draftAlat.status === RUSAK ? "on" : ""}" data-act="ta-status" data-v="${RUSAK}">Rusak</button>
+      </div>
+      <div class="field"><div class="label">Kondisi</div>
+        <textarea id="in-kondisi" placeholder="contoh: sil bocor, dinamo normal"></textarea></div>
+      <button class="btn primary" data-act="ta-simpan">Simpan alat</button>
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
+
+  $("helper-sheet").addEventListener("click", e => {
+    const go = e.target.closest("button[data-go]");
+    if (go) { const [tipe, id] = go.dataset.go.split(":"); bukaPerhatian(tipe, Number(id)); return; }
+    const t = e.target.closest("[data-act]"); if (!t) return;
+    const act = t.dataset.act;
+    if (act === "tutup") return closeSheet();
+
+    if (act === "kirim-go") {
+      const ids = [...document.querySelectorAll('input[name="kirim"]:checked')].map(x => Number(x.value));
+      if (!ids.length) { toast("Pilih minimal satu mesin"); return; }
+      const bid = D.nextB++;
+      D.batches.push({ id: bid, tgl: new Date(), mesin: ids });
+      ids.forEach(id => { const m = mById(id); m.status = BENGKEL; m.bengkel = bid; catat(m, `Dikirim ke bengkel (kiriman ${bid})`); });
+      simpan(); closeSheet(); toast(`Kiriman ${bid}: ${ids.length} mesin`); refresh(); return;
+    }
+    if (act === "ambil-go") {
+      const b = bById(Number(t.dataset.b));
+      const ids = [...document.querySelectorAll('input[name="ambil"]:checked')].map(x => Number(x.value));
+      if (!ids.length) { toast("Centang mesin yang diambil"); return; }
+      const catatanPerbaikan = ($("in-perbaikan").value || "").trim();
+      ids.forEach(id => {
+        const m = mById(id);
+        m.status = NORMAL; m.bengkel = null;
+        if (catatanPerbaikan) m.detail = catatanPerbaikan;
+        catat(m, "Diambil dari bengkel, kembali normal" + (catatanPerbaikan ? ": " + catatanPerbaikan : ""));
+      });
+      b.mesin = b.mesin.filter(x => !ids.includes(x));
+      if (!b.mesin.length) D.batches = D.batches.filter(x => x.id !== b.id);
+      simpan(); closeSheet(); toast(`${ids.length} mesin sudah diambil`); refresh(); return;
+    }
+    if (act === "kolam-go") {
+      const nama = ($("in-kolam").value || "").trim();
+      if (!nama) { toast("Isi nama kolam"); return; }
+      if (D.kolam.includes(nama)) { toast("Kolam itu sudah ada"); return; }
+      D.kolam.push(nama); blokPilih = blokDari(nama); simpan(); closeSheet(); toast("Kolam ditambahkan"); renderKolam(); return;
+    }
+    if (act === "ta-jenis") { draftAlat.jenis = t.dataset.v; renderTambahAlat(); return; }
+    if (act === "ta-status") { draftAlat.status = t.dataset.v; renderTambahAlat(); return; }
+    if (act === "ta-simpan") {
+      if (!draftAlat.jenis) { toast("Pilih jenis alat"); return; }
+      const kondisi = ($("in-kondisi").value || "").trim() || "-";
+      const id = D.nextM++;
+      const m = { id, jenis: draftAlat.jenis, asal: kolamPilih, kolam: kolamPilih, status: draftAlat.status, bengkel: null, detail: kondisi, cek: new Date(), log: [{ w: new Date(), t: "Alat ditambahkan" }] };
+      D.mesin.push(m);
+      D.riwayat.unshift({ w: new Date(), t: `${m.jenis} · ${kolamPilih} ditambahkan` });
+      simpan(); closeSheet(); toast("Alat ditambahkan"); renderKolam(); return;
+    }
+
+    if (act === "rusak-buka") { openRusakBuka(Number(t.dataset.m)); return; }
+
+    const m = mById(Number(t.dataset.m));
+    if (act === "rusak-go") {
+      const kondisi = ($("in-kondisi").value || "").trim() || "-";
+      m.status = RUSAK; m.detail = kondisi;
+      catat(m, "Dicatat rusak: " + kondisi);
+      simpan(); toast("Kerusakan dicatat"); openMesin(m.id); refresh(); return;
+    }
+    if (act === "normal") { m.status = NORMAL; catat(m, "Ditandai normal"); simpan(); toast("Ditandai normal"); openMesin(m.id); refresh(); return; }
+    if (act === "cek") { m.cek = new Date(); simpan(); toast("Dicek"); openMesin(m.id); refresh(); return; }
+    if (act === "pinjam-buka") { openPinjam(m.id); return; }
+    if (act === "pinjam-go") { const ke = t.dataset.k; m.kolam = ke; catat(m, `Dipinjam ke ${ke}`); simpan(); toast("Pinjaman dicatat"); closeSheet(); refresh(); return; }
+    if (act === "kembali") { const asal = m.asal; m.kolam = asal; catat(m, `Dikembalikan ke ${asal}`); simpan(); toast("Dikembalikan"); openMesin(m.id); refresh(); return; }
+  });
+
+  // ===== BENGKEL =====
+  function renderBengkel() {
+    const aktif = D.batches.slice().reverse();
+    const rusak = D.mesin.filter(m => m.status === RUSAK);
+    $("jml-bengkel").textContent = `${aktif.reduce((n, b) => n + b.mesin.length, 0)} mesin`;
+    $("jml-rusak").textContent = `${rusak.length} mesin`;
+    $("daftar-bengkel").innerHTML = aktif.length ? aktif.map(b => `
+      <button class="item" data-batch="${b.id}">
+        <span class="bar warn"></span>
+        <div class="body"><div class="title">Kiriman ${b.id} · ${b.mesin.length} mesin</div>
+          <div class="meta">${b.mesin.map(id => { const m = mById(id); return esc(m.jenis) + " " + esc(m.kolam.split(" – ")[0]); }).join(" · ")}</div></div>
+        <span class="aside">${tglPendek(b.tgl)}</span>
+      </button>`).join("") : `<div class="empty" style="padding:6px 0">Tidak ada yang di bengkel.</div>`;
+    $("daftar-rusak").innerHTML = rusak.length ? rusak.map(m => `
+      <button class="item" data-mesin="${m.id}">
+        <span class="bar red"></span>
+        <div class="body"><div class="title">${esc(m.jenis)} · ${esc(m.kolam)}</div><div class="meta">${esc(m.detail)}</div></div>
+        <span class="chev">›</span>
+      </button>`).join("") : `<div class="empty">Tidak ada mesin rusak.</div>`;
+    $("btn-kirim").disabled = rusak.length === 0;
+  }
+  $("btn-kirim").addEventListener("click", openKirim);
+  $("daftar-bengkel").addEventListener("click", e => { const b = e.target.closest("button[data-batch]"); if (b) openBatch(Number(b.dataset.batch)); });
+  $("daftar-rusak").addEventListener("click", e => { const b = e.target.closest("button[data-mesin]"); if (b) openMesin(Number(b.dataset.mesin)); });
+
+  // ===== RIWAYAT =====
+  let halaman = 0;
+  let filterKolam = "";
+  function isiFilter() {
+    const sel = $("r-filter");
+    const nilai = filterKolam;
+    sel.innerHTML = `<option value="">Semua kolam</option>` + D.kolam.filter(adalahKolam).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+    sel.value = nilai;
+  }
+  function renderRiwayat() {
+    isiFilter();
+    const sumber = filterKolam ? D.riwayat.filter(r => r.t.includes(filterKolam)) : D.riwayat;
+    const total = Math.max(1, Math.ceil(sumber.length / PER_HAL));
+    if (halaman > total - 1) halaman = total - 1;
+    const items = sumber.slice(halaman * PER_HAL, halaman * PER_HAL + PER_HAL);
+    $("r-list").innerHTML = items.length ? items.map(x => `
+      <div class="tl"><div class="ev">${esc(x.t)}</div><div class="when">${tglJam(x.w)}</div></div>`).join("") : `<div class="empty">Belum ada kejadian di kolam ini.</div>`;
+    $("r-info").textContent = `${halaman + 1} / ${total}`;
+    $("r-prev").disabled = halaman === 0;
+    $("r-next").disabled = halaman >= total - 1;
+  }
+  $("r-filter").addEventListener("change", e => { filterKolam = e.target.value; halaman = 0; renderRiwayat(); });
+  $("r-prev").addEventListener("click", () => { halaman--; renderRiwayat(); });
+  $("r-next").addEventListener("click", () => { halaman++; renderRiwayat(); });
+
+  // ===== Identitas & sapaan =====
+  $("who-nama").textContent = NAMA_HELPER;
+  $("who-av").textContent = inisial(NAMA_HELPER);
+
+  const SAPAAN = [
+    () => "Apakah kamu menemukan masalah hari ini?",
+    () => `Cek mesin di bengkel: ${D.mesin.filter(m => m.status === BENGKEL).length} mesin masih di sana.`,
+    () => "Jangan lupa selalu catat. Jadilah helper yang berpengalaman, bukan yang asal-asalan.",
+    () => "Saran: catat saat laporan lisan masih segar. Data yang langsung dicatat jauh lebih bisa dipercaya.",
+    () => "Saran: periksa dulu mesin yang paling lama tidak dicek. Dari situ masalah kecil biasanya ketahuan sebelum jadi besar."
+  ];
+  let sapaanIdx = 0;
+  function renderSapaanDots() {
+    $("sapa-dots").innerHTML = SAPAAN.map((_, i) => `<span class="${i === sapaanIdx ? "on" : ""}"></span>`).join("");
+  }
+  function tampilSapaan() {
+    const el = $("sapa-kata");
+    el.classList.add("keluar");
+    setTimeout(() => { el.textContent = SAPAAN[sapaanIdx](); el.classList.remove("keluar"); renderSapaanDots(); }, 350);
+  }
+
+  // Dipanggil modul Firebase setelah login dan data pertama terbaca
+  window.__helperBoot = function (teksTersimpan) {
+    muat(teksTersimpan);
+    if (!teksTersimpan) simpan();
+    $("sapa-kata").textContent = SAPAAN[0]();
+    renderSapaanDots();
+    setInterval(() => { sapaanIdx = (sapaanIdx + 1) % SAPAAN.length; tampilSapaan(); }, 5000);
+    tampil("beranda");
+  };
+  // Dipanggil saat helper lain mengubah data di perangkat lain
+  window.__helperTerima = function (teksTersimpan) {
+    muat(teksTersimpan);
+    refresh();
+  };
+})();
+</script>
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyDH03xXp8Vgn21YamGw4Cr4QReWFpK4qO0",
+  authDomain: "semarapp99.firebaseapp.com",
+  projectId: "semarapp99",
+  storageBucket: "semarapp99.firebasestorage.app",
+  messagingSenderId: "738890127489",
+  appId: "1:738890127489:web:024a0cf04cfb1395239580"
+};
+const FARM_ID = "semarfarm-main";
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const refData = doc(db, "farms", FARM_ID, "helperData", "peralatan");
+window.__helperSimpan = (teks) => {
+  setDoc(refData, { data: teks, updatedAt: serverTimestamp(), updatedBy: auth.currentUser ? auth.currentUser.uid : null })
+    .catch(err => console.error("Simpan helper gagal:", err));
+};
+// Login sudah dilakukan di aplikasi utama; helper hanya menyambung data setelah ada sesi.
+let mulai = false;
+onAuthStateChanged(auth, (user) => {
+  if (!user || mulai) return;
+  mulai = true;
+  let sudahJalan = false;
+  onSnapshot(refData, (snap) => {
+    if (snap.metadata.hasPendingWrites) return;
+    const teks = snap.exists() ? snap.data().data : null;
+    if (!sudahJalan) { sudahJalan = true; window.__helperBoot(teks); return; }
+    if (teks && snap.data().updatedBy !== (auth.currentUser && auth.currentUser.uid)) window.__helperTerima(teks);
+  }, (err) => console.error("Data helper tidak bisa dibuka:", err));
+});
+</script>
 <div class="app app-shell-enter">
 <header class="top"><button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka layanan" aria-expanded="false" id="sidebarToggle"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h10"/></svg></button><div class="brand"><div class="brandmark brandmark-master" aria-hidden="true"><svg viewBox="0 0 400 220" aria-hidden="true" focusable="false"><path d="M 6.00,214.00 L 133.97,214.00 L 134.99,213.00 L 146.25,212.00 L 158.54,208.00 L 173.89,199.00 L 185.16,189.00 L 193.35,179.00 L 199.49,168.00 L 203.58,156.00 L 203.58,152.00 L 204.61,151.00 L 204.61,133.00 L 203.58,132.00 L 203.58,128.00 L 201.54,122.00 L 196.42,115.00 L 186.18,106.00 L 175.94,101.00 L 172.87,101.00 L 161.61,97.00 L 158.54,97.00 L 146.25,93.00 L 142.16,93.00 L 138.06,91.00 L 134.99,91.00 L 129.87,89.00 L 125.78,89.00 L 121.68,87.00 L 111.45,85.00 L 101.21,80.00 L 98.14,77.00 L 96.09,73.00 L 96.09,66.00 L 99.16,59.00 L 106.33,53.00 L 118.61,49.00 L 348.96,49.00 L 349.98,48.00 L 354.07,48.00 L 355.10,47.00 L 364.31,45.00 L 374.55,39.00 L 387.86,25.00 L 391.95,17.00 L 391.95,14.00 L 394.00,10.00 L 394.00,6.00 L 113.49,6.00 L 112.47,7.00 L 101.21,8.00 L 88.92,12.00 L 80.73,16.00 L 70.50,23.00 L 60.26,33.00 L 52.07,44.00 L 49.00,53.00 L 46.95,56.00 L 45.93,64.00 L 44.90,65.00 L 44.90,84.00 L 45.93,85.00 L 46.95,93.00 L 52.07,103.00 L 60.26,112.00 L 73.57,121.00 L 75.61,121.00 L 78.69,123.00 L 87.90,126.00 L 90.97,126.00 L 91.99,127.00 L 95.07,127.00 L 104.28,130.00 L 108.37,130.00 L 109.40,131.00 L 112.47,131.00 L 113.49,132.00 L 141.13,138.00 L 150.35,142.00 L 154.44,146.00 L 156.49,150.00 L 155.47,158.00 L 151.37,164.00 L 137.04,170.00 L 57.19,170.00 L 56.16,171.00 L 50.02,171.00 L 49.00,172.00 L 41.83,173.00 L 38.76,175.00 L 34.66,176.00 L 25.45,182.00 L 17.26,190.00 L 12.14,197.00 L 8.05,205.00 Z"/><path d="M 367.38,82.00 L 255.79,82.00 L 254.77,83.00 L 250.68,83.00 L 249.65,84.00 L 248.63,84.00 L 247.60,85.00 L 246.58,85.00 L 245.56,86.00 L 244.53,86.00 L 237.37,93.00 L 237.37,94.00 L 235.32,96.00 L 235.32,98.00 L 234.30,99.00 L 234.30,101.00 L 233.27,102.00 L 233.27,104.00 L 232.25,105.00 L 232.25,107.00 L 231.22,108.00 L 231.22,111.00 L 230.20,112.00 L 230.20,114.00 L 229.18,115.00 L 229.18,118.00 L 228.15,119.00 L 228.15,121.00 L 227.13,122.00 L 227.13,125.00 L 226.11,126.00 L 226.11,128.00 L 225.08,129.00 L 225.08,131.00 L 224.06,132.00 L 224.06,134.00 L 223.03,135.00 L 223.03,138.00 L 222.01,139.00 L 222.01,141.00 L 220.99,142.00 L 220.99,144.00 L 219.96,145.00 L 219.96,147.00 L 218.94,148.00 L 218.94,151.00 L 217.92,152.00 L 217.92,154.00 L 216.89,155.00 L 216.89,158.00 L 215.87,159.00 L 215.87,161.00 L 214.84,162.00 L 214.84,164.00 L 213.82,165.00 L 213.82,167.00 L 212.80,168.00 L 212.80,169.00 L 211.77,170.00 L 211.77,172.00 L 210.75,173.00 L 210.75,174.00 L 209.73,175.00 L 209.73,176.00 L 208.70,177.00 L 208.70,179.00 L 207.68,180.00 L 207.68,181.00 L 205.63,183.00 L 205.63,184.00 L 203.58,186.00 L 203.58,187.00 L 201.54,189.00 L 201.54,190.00 L 199.49,192.00 L 199.49,193.00 L 195.39,197.00 L 195.39,198.00 L 187.20,206.00 L 186.18,206.00 L 183.11,209.00 L 182.08,209.00 L 180.04,211.00 L 179.01,211.00 L 177.99,212.00 L 176.97,212.00 L 175.94,213.00 L 175.94,214.00 L 209.73,214.00 L 210.75,213.00 L 215.87,213.00 L 216.89,212.00 L 219.96,212.00 L 220.99,211.00 L 223.03,211.00 L 224.06,210.00 L 226.11,210.00 L 227.13,209.00 L 228.15,209.00 L 229.18,208.00 L 230.20,208.00 L 231.22,207.00 L 232.25,207.00 L 234.30,205.00 L 235.32,205.00 L 237.37,203.00 L 238.39,203.00 L 251.70,190.00 L 251.70,189.00 L 253.75,187.00 L 253.75,186.00 L 255.79,184.00 L 255.79,183.00 L 256.82,182.00 L 256.82,181.00 L 257.84,180.00 L 257.84,179.00 L 258.87,178.00 L 258.87,177.00 L 259.89,176.00 L 259.89,174.00 L 260.91,173.00 L 260.91,171.00 L 261.94,170.00 L 261.94,168.00 L 262.96,167.00 L 262.96,164.00 L 263.98,163.00 L 263.98,161.00 L 265.01,160.00 L 265.01,157.00 L 266.03,156.00 L 266.03,154.00 L 267.06,153.00 L 267.06,151.00 L 268.08,150.00 L 268.08,148.00 L 269.10,147.00 L 269.10,144.00 L 270.13,143.00 L 270.13,141.00 L 271.15,140.00 L 271.15,137.00 L 272.17,136.00 L 272.17,134.00 L 273.20,133.00 L 273.20,131.00 L 274.22,130.00 L 274.22,129.00 L 275.25,128.00 L 275.25,127.00 L 279.34,123.00 L 280.36,123.00 L 281.39,122.00 L 283.44,122.00 L 284.46,121.00 L 326.43,121.00 L 327.46,120.00 L 331.55,120.00 L 332.58,119.00 L 335.65,119.00 L 336.67,118.00 L 337.69,118.00 L 338.72,117.00 L 340.77,117.00 L 341.79,116.00 L 342.81,116.00 L 343.84,115.00 L 344.86,115.00 L 346.91,113.00 L 347.93,113.00 L 359.19,102.00 L 359.19,101.00 L 362.26,98.00 L 362.26,97.00 L 363.29,96.00 L 363.29,95.00 L 364.31,94.00 L 364.31,93.00 L 365.34,92.00 L 365.34,90.00 L 366.36,89.00 L 366.36,87.00 L 367.38,86.00 Z"/></svg></div><div><div class="brandname">SEMAR<span>farm</span></div><small>FARM MANAGEMENT</small></div></div><div class="top-actions"><button class="iconbtn topicon" onclick="openNotificationsModal()" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 4.5 1.6 5.8 2 6.5H4c.4-.7 2-2 2-6.5Z"/><path d="M10 19.5a2 2 0 0 0 4 0"/></svg><span class="notif-dot" id="notifDot"></span></button><button class="iconbtn topicon" onclick="openPage('livechat')" aria-label="Live chat"><svg viewBox="0 0 24 24"><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-1.9-.1-2.8-.4L5 20l1-3.3C4.6 15.5 3.5 13.7 3.5 11.5c0-3.9 3.8-7 8.5-7Z"/></svg></button></div></header><aside class="sidebar" id="serviceSidebar" aria-label="Layanan SEMARfarm">
   <div class="sidebar-head"><div class="sidebar-brand"><div class="sidebar-brandmark brandmark-master"><svg viewBox="0 0 400 220" aria-hidden="true" focusable="false"><path d="M 6.00,214.00 L 133.97,214.00 L 134.99,213.00 L 146.25,212.00 L 158.54,208.00 L 173.89,199.00 L 185.16,189.00 L 193.35,179.00 L 199.49,168.00 L 203.58,156.00 L 203.58,152.00 L 204.61,151.00 L 204.61,133.00 L 203.58,132.00 L 203.58,128.00 L 201.54,122.00 L 196.42,115.00 L 186.18,106.00 L 175.94,101.00 L 172.87,101.00 L 161.61,97.00 L 158.54,97.00 L 146.25,93.00 L 142.16,93.00 L 138.06,91.00 L 134.99,91.00 L 129.87,89.00 L 125.78,89.00 L 121.68,87.00 L 111.45,85.00 L 101.21,80.00 L 98.14,77.00 L 96.09,73.00 L 96.09,66.00 L 99.16,59.00 L 106.33,53.00 L 118.61,49.00 L 348.96,49.00 L 349.98,48.00 L 354.07,48.00 L 355.10,47.00 L 364.31,45.00 L 374.55,39.00 L 387.86,25.00 L 391.95,17.00 L 391.95,14.00 L 394.00,10.00 L 394.00,6.00 L 113.49,6.00 L 112.47,7.00 L 101.21,8.00 L 88.92,12.00 L 80.73,16.00 L 70.50,23.00 L 60.26,33.00 L 52.07,44.00 L 49.00,53.00 L 46.95,56.00 L 45.93,64.00 L 44.90,65.00 L 44.90,84.00 L 45.93,85.00 L 46.95,93.00 L 52.07,103.00 L 60.26,112.00 L 73.57,121.00 L 75.61,121.00 L 78.69,123.00 L 87.90,126.00 L 90.97,126.00 L 91.99,127.00 L 95.07,127.00 L 104.28,130.00 L 108.37,130.00 L 109.40,131.00 L 112.47,131.00 L 113.49,132.00 L 141.13,138.00 L 150.35,142.00 L 154.44,146.00 L 156.49,150.00 L 155.47,158.00 L 151.37,164.00 L 137.04,170.00 L 57.19,170.00 L 56.16,171.00 L 50.02,171.00 L 49.00,172.00 L 41.83,173.00 L 38.76,175.00 L 34.66,176.00 L 25.45,182.00 L 17.26,190.00 L 12.14,197.00 L 8.05,205.00 Z"/><path d="M 367.38,82.00 L 255.79,82.00 L 254.77,83.00 L 250.68,83.00 L 249.65,84.00 L 248.63,84.00 L 247.60,85.00 L 246.58,85.00 L 245.56,86.00 L 244.53,86.00 L 237.37,93.00 L 237.37,94.00 L 235.32,96.00 L 235.32,98.00 L 234.30,99.00 L 234.30,101.00 L 233.27,102.00 L 233.27,104.00 L 232.25,105.00 L 232.25,107.00 L 231.22,108.00 L 231.22,111.00 L 230.20,112.00 L 230.20,114.00 L 229.18,115.00 L 229.18,118.00 L 228.15,119.00 L 228.15,121.00 L 227.13,122.00 L 227.13,125.00 L 226.11,126.00 L 226.11,128.00 L 225.08,129.00 L 225.08,131.00 L 224.06,132.00 L 224.06,134.00 L 223.03,135.00 L 223.03,138.00 L 222.01,139.00 L 222.01,141.00 L 220.99,142.00 L 220.99,144.00 L 219.96,145.00 L 219.96,147.00 L 218.94,148.00 L 218.94,151.00 L 217.92,152.00 L 217.92,154.00 L 216.89,155.00 L 216.89,158.00 L 215.87,159.00 L 215.87,161.00 L 214.84,162.00 L 214.84,164.00 L 213.82,165.00 L 213.82,167.00 L 212.80,168.00 L 212.80,169.00 L 211.77,170.00 L 211.77,172.00 L 210.75,173.00 L 210.75,174.00 L 209.73,175.00 L 209.73,176.00 L 208.70,177.00 L 208.70,179.00 L 207.68,180.00 L 207.68,181.00 L 205.63,183.00 L 205.63,184.00 L 203.58,186.00 L 203.58,187.00 L 201.54,189.00 L 201.54,190.00 L 199.49,192.00 L 199.49,193.00 L 195.39,197.00 L 195.39,198.00 L 187.20,206.00 L 186.18,206.00 L 183.11,209.00 L 182.08,209.00 L 180.04,211.00 L 179.01,211.00 L 177.99,212.00 L 176.97,212.00 L 175.94,213.00 L 175.94,214.00 L 209.73,214.00 L 210.75,213.00 L 215.87,213.00 L 216.89,212.00 L 219.96,212.00 L 220.99,211.00 L 223.03,211.00 L 224.06,210.00 L 226.11,210.00 L 227.13,209.00 L 228.15,209.00 L 229.18,208.00 L 230.20,208.00 L 231.22,207.00 L 232.25,207.00 L 234.30,205.00 L 235.32,205.00 L 237.37,203.00 L 238.39,203.00 L 251.70,190.00 L 251.70,189.00 L 253.75,187.00 L 253.75,186.00 L 255.79,184.00 L 255.79,183.00 L 256.82,182.00 L 256.82,181.00 L 257.84,180.00 L 257.84,179.00 L 258.87,178.00 L 258.87,177.00 L 259.89,176.00 L 259.89,174.00 L 260.91,173.00 L 260.91,171.00 L 261.94,170.00 L 261.94,168.00 L 262.96,167.00 L 262.96,164.00 L 263.98,163.00 L 263.98,161.00 L 265.01,160.00 L 265.01,157.00 L 266.03,156.00 L 266.03,154.00 L 267.06,153.00 L 267.06,151.00 L 268.08,150.00 L 268.08,148.00 L 269.10,147.00 L 269.10,144.00 L 270.13,143.00 L 270.13,141.00 L 271.15,140.00 L 271.15,137.00 L 272.17,136.00 L 272.17,134.00 L 273.20,133.00 L 273.20,131.00 L 274.22,130.00 L 274.22,129.00 L 275.25,128.00 L 275.25,127.00 L 279.34,123.00 L 280.36,123.00 L 281.39,122.00 L 283.44,122.00 L 284.46,121.00 L 326.43,121.00 L 327.46,120.00 L 331.55,120.00 L 332.58,119.00 L 335.65,119.00 L 336.67,118.00 L 337.69,118.00 L 338.72,117.00 L 340.77,117.00 L 341.79,116.00 L 342.81,116.00 L 343.84,115.00 L 344.86,115.00 L 346.91,113.00 L 347.93,113.00 L 359.19,102.00 L 359.19,101.00 L 362.26,98.00 L 362.26,97.00 L 363.29,96.00 L 363.29,95.00 L 364.31,94.00 L 364.31,93.00 L 365.34,92.00 L 365.34,90.00 L 366.36,89.00 L 366.36,87.00 L 367.38,86.00 Z"/></svg></div><div><strong>SEMAR<span style="color:var(--orange)">farm</span></strong><small>PUSAT LAYANAN</small></div></div><button class="sidebar-close" onclick="toggleSidebar(false)" aria-label="Tutup menu">×</button></div>
