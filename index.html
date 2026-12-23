@@ -2332,7 +2332,9 @@ function sfTutupHelper(){
       mesin: mesinAwal,
       batches: [],
       riwayat: [],
-      genset: lalu().toISOString()
+      genset: null,
+      gensetRiwayat: [],
+      gensetNyala: null
     };
   }
 
@@ -2347,7 +2349,10 @@ function sfTutupHelper(){
     D.mesin.forEach(m => { m.cek = new Date(m.cek); m.log.forEach(l => l.w = new Date(l.w)); });
     D.batches.forEach(b => b.tgl = new Date(b.tgl));
     D.riwayat.forEach(r => r.w = new Date(r.w));
-    D.genset = new Date(D.genset);
+    D.genset = D.genset ? new Date(D.genset) : null;
+    D.gensetRiwayat = D.gensetRiwayat || [];
+    D.gensetRiwayat.forEach(g => g.mulai = new Date(g.mulai));
+    D.gensetNyala = D.gensetNyala ? new Date(D.gensetNyala) : null;
   }
   function simpan() {
     if (window.__helperSimpan) window.__helperSimpan(JSON.stringify(D));
@@ -2425,13 +2430,22 @@ function sfTutupHelper(){
     $("st-rusak").textContent = D.mesin.filter(m => m.status === RUSAK).length;
     $("st-bengkel").textContent = D.mesin.filter(m => m.status === BENGKEL).length;
     $("st-pinjam").textContent = D.mesin.filter(dipinjam).length;
-    const sisa = 7 - selisih(now, D.genset);
+    const seninIni = (() => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); })();
+    const sudahMingguIni = D.gensetRiwayat.some(g => g.mulai >= seninIni);
+    const terakhir = D.gensetRiwayat[D.gensetRiwayat.length - 1];
+    let sub;
+    if (D.gensetNyala) sub = `Menyala sejak ${tglJam(D.gensetNyala)} · ${Math.max(0, Math.round((now - D.gensetNyala) / 60000))} menit berjalan`;
+    else if (sudahMingguIni) sub = "Sudah dipanaskan minggu ini · jadwal Senin depan";
+    else if (now.getDay() === 1) sub = "Hari ini Senin · belum dipanaskan";
+    else sub = "Belum dipanaskan minggu ini · jadwal Senin";
+    if (terakhir && !D.gensetNyala) sub += ` · terakhir ${tglPendek(terakhir.mulai)}, ${terakhir.durasi} menit, ${terakhir.suhu ?? "-"}°C`;
+    const tombolGenset = D.gensetNyala ? `<button class="btn sm" data-aksi="genset-selesai">Selesai</button>` : `<button class="btn sm" data-aksi="genset-mulai">Mulai</button>`;
     $("pengingat").innerHTML = `
-      <div class="remind ${sisa > 0 ? "ok" : ""}">
+      <div class="remind ${sudahMingguIni || D.gensetNyala ? "ok" : ""}">
         <div style="display:flex;align-items:center;min-width:0"><span class="dot"></span>
-          <div><div class="ttl">Pemanasan genset</div>
-          <div class="sub">${sisa <= 0 ? "Lewat jadwal " + Math.abs(sisa) + " hari" : "Jadwal " + sisa + " hari lagi"}</div></div></div>
-        <button class="btn sm" data-aksi="genset">Sudah</button>
+          <div><div class="ttl">Pemanasan genset · tiap Senin</div>
+          <div class="sub">${sub}</div></div></div>
+        ${tombolGenset}
       </div>`;
     const list = daftarPerhatian();
     $("jml-perhatian").textContent = list.length ? `${list.length} hal` : "";
@@ -2440,9 +2454,20 @@ function sfTutupHelper(){
       : `<div class="empty">Semua mesin normal. Tidak ada yang perlu perhatian.</div>`;
   }
   $("pengingat").addEventListener("click", e => {
-    if (!e.target.closest("button[data-aksi]")) return;
-    D.genset = new Date(); simpan(); toast("Pemanasan genset dicatat"); renderBeranda();
+    const tb = e.target.closest("button[data-aksi]"); if (!tb) return;
+    if (tb.dataset.aksi === "genset-mulai") { D.gensetNyala = new Date(); simpan(); toast("Genset dinyalakan"); renderBeranda(); return; }
+    if (tb.dataset.aksi === "genset-selesai") { openGensetSheet(); }
   });
+  function openGensetSheet() {
+    const menit = Math.max(1, Math.round((new Date() - D.gensetNyala) / 60000));
+    openSheet(`
+      <div><div class="hs-title">Genset selesai</div><div class="muted">Mulai ${tglJam(D.gensetNyala)}</div></div>
+      <div class="field"><div class="label">Durasi (menit)</div><input type="number" id="in-durasi" inputmode="numeric" min="1" value="${menit}"></div>
+      <div class="field"><div class="label">Temperatur (°C)</div><input type="number" id="in-suhu" inputmode="decimal" placeholder="contoh: 60"></div>
+      <div class="field"><div class="label">Catatan (opsional)</div><input type="text" id="in-catatan" placeholder="contoh: bunyi normal"></div>
+      <button class="btn primary" data-act="genset-simpan">Simpan</button>
+      <button class="btn ghost" data-act="tutup">Batal</button>`);
+  }
   $("daftar-perhatian").addEventListener("click", e => {
     if (e.target.closest("#btn-semua")) { openSemuaPerhatian(); return; }
     const b = e.target.closest("button[data-go]"); if (!b) return;
@@ -2880,6 +2905,16 @@ function sfTutupHelper(){
     const t = e.target.closest("[data-act]"); if (!t) return;
     const act = t.dataset.act;
     if (act === "tutup") return closeSheet();
+    if (act === "genset-simpan") {
+      const durasi = Math.max(1, Math.round(Number($("in-durasi").value) || 0));
+      const suhuTxt = $("in-suhu").value.trim();
+      const suhu = suhuTxt === "" ? null : Number(suhuTxt);
+      const catatan = $("in-catatan").value.trim();
+      D.gensetRiwayat.push({ mulai: D.gensetNyala || new Date(), durasi, suhu, catatan });
+      D.gensetNyala = null; D.genset = new Date();
+      D.riwayat.unshift({ w: new Date(), t: `Genset dipanaskan · ${durasi} menit · ${suhu ?? "-"}°C${catatan ? " · " + catatan : ""}` });
+      simpan(); closeSheet(); toast("Riwayat genset dicatat"); refresh(); return;
+    }
 
     if (act === "kirim-go") {
       const ids = [...document.querySelectorAll('input[name="kirim"]:checked')].map(x => Number(x.value));
