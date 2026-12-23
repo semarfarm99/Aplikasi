@@ -2061,6 +2061,8 @@ onAuthStateChanged(auth, async user => {
 #helper-root .muted{ color: var(--muted); font-size: 13px; }
 #helper-root .grow{ flex: 1; min-height: 0; display: flex; flex-direction: column; }
 #helper-root .fill{ min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+#helper-root .grow{ flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+#helper-root .grow > .fill{ flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 #helper-root .sect{ display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
 #helper-root .row{ display: flex; gap: 8px; }
 #helper-root .row > *{ flex: 1; }
@@ -2156,7 +2158,7 @@ onAuthStateChanged(auth, async user => {
 #helper-root #login-layar{ position: fixed; inset: 0; z-index: 50; background: #111; display: flex; align-items: center; justify-content: center; padding: 20px; }
 #helper-root #login-form{ width: min(100%, 340px); display: grid; gap: 10px; color: #f2f2f2; }
 #helper-root #login-form input{ padding: 12px; border-radius: 10px; border: 1px solid #333; background: #1b1b1b; color: #f2f2f2; font: inherit; }
-#helper-root{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:#111}
+#helper-root{display:none;position:fixed;inset:0;z-index:9000;overflow:hidden;background:#111}
 body.helper-mode:not(.demo-locked) #helper-root{display:block}
 body.helper-mode:not(.demo-locked) > .app{display:none!important}
 #helper-tutup{display:none;position:relative;margin:10px 14px 0 auto;z-index:60;padding:8px 12px;border-radius:12px;background:#12171bf0;color:#ffb078;border:1px solid #ffffff26;font:700 12px/1 Inter,-apple-system,sans-serif}
