@@ -2251,7 +2251,7 @@ function sfTutupHelper(){
 <script>
 (function () {
   // ===== Konfigurasi =====
-  const NAMA_HELPER = "rady panjol";
+  let NAMA_HELPER = "Helper";
   const KEY = "semarfarm-helper-demo-v12d";
   const NORMAL = "Normal", RUSAK = "Rusak", BENGKEL = "Di bengkel";
   const JENIS_OPSI = ["Kincir", "Pompa Robotex", "Pompa Fanbel", "Autofeeder", "Lampu kolam", "Lampu sorot", "Genset", "MCB", "Panel"];
@@ -2277,7 +2277,9 @@ function sfTutupHelper(){
   const adalahKolam = nama => /^[ABC]\d/.test(nama);
 
   // ===== Data contoh =====
-  function dataContoh() {
+  function dataAwal() {
+    // Mulai dari tata letak asli, tanpa kerusakan atau riwayat contoh.
+    const lalu = () => new Date();
     // Blok A = Gubuk Lor: 6 kolam, 4 kincir tiap kolam. Blok B: B1–B3 6 kincir, B4–B5 4 kincir.
     const K = [
       "A1 – Kidul Wetan", "A2 – Kidul Kulon", "A3 – Tengah Wetan", "A4 – Tengah Kulon", "A5 – Lor Wetan", "A6 – Lor Kulon",
@@ -2295,15 +2297,10 @@ function sfTutupHelper(){
       }
     }
     const cari = id => mesinAwal.find(x => x.id === id);
-    Object.assign(cari(1), { status: BENGKEL, bengkel: 1, detail: "Dinamo macet, gulungan panas", log: [{ w: lalu(4), t: "Dicatat rusak: dinamo macet" }, { w: lalu(3), t: "Dikirim ke bengkel (kiriman 1)" }] });
-    Object.assign(cari(2), { detail: "Gearbox normal, bearing diganti", cek: lalu(1) });
-    Object.assign(cari(7), { status: BENGKEL, bengkel: 1, detail: "Gearbox bocor, perlu ganti seal", log: [{ w: lalu(3), t: "Dikirim ke bengkel (kiriman 1)" }] });
-    Object.assign(cari(10), { status: RUSAK, detail: "Bearing aus, bunyi kasar", log: [{ w: lalu(0), t: "Dicatat rusak: bearing aus" }] });
-    Object.assign(cari(16), { kolam: K[2], detail: "Bearing baru, gearbox normal", log: [{ w: lalu(2), t: "Dipinjam ke A3 – Tengah Wetan" }] });
     mesinAwal.push(
       { id: 25, jenis: "Pompa Anyepan", asal: K[8], kolam: K[8], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
       { id: 26, jenis: "Pompa Bis Lor", asal: K[6], kolam: K[6], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
-      { id: 27, jenis: "Pompa Bis Kidul", asal: K[7], kolam: K[7], status: RUSAK, bengkel: null, detail: "Motor tidak berputar, cek kabel dan kapasitor", cek: lalu(0), log: [{ w: lalu(0), t: "Dicatat rusak: motor tidak berputar" }] }
+      { id: 27, jenis: "Pompa Bis Kidul", asal: K[7], kolam: K[7], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(0), log: [] }
     );
     // Kincir Blok B: id 28 sampai 53
     let idB = 28;
@@ -2329,20 +2326,13 @@ function sfTutupHelper(){
       { id: idB++, jenis: "Pompa Air Tawar", asal: K[21], kolam: K[21], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
       { id: idB++, jenis: "Pompa Bis", asal: K[22], kolam: K[22], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] }
     );
-    Object.assign(cari(30), { status: RUSAK, detail: "Bearing aus, bunyi kasar", log: [{ w: lalu(0), t: "Dicatat rusak: bearing aus" }] });
     return {
       kolam: K,
       nextM: idB, nextB: 2,
       mesin: mesinAwal,
-      batches: [{ id: 1, tgl: lalu(3), mesin: [1, 7] }],
-      riwayat: [
-        { w: lalu(0), t: "Pompa Bis Kidul · Bis sisi kidul dicatat rusak: motor tidak berputar" },
-        { w: lalu(0), t: "Kincir 2 · A3 – Tengah Wetan dicatat rusak: bearing aus" },
-        { w: lalu(2), t: "Kincir 4 dari A4 dipinjam ke A3 – Tengah Wetan" },
-        { w: lalu(3), t: "Kiriman 1 dibuat: Kincir 1 A1 dan Kincir 3 A2" },
-        { w: lalu(4), t: "Kincir 1 · A1 – Kidul Wetan dicatat rusak: dinamo macet" }
-      ],
-      genset: lalu(3).toISOString()
+      batches: [],
+      riwayat: [],
+      genset: lalu().toISOString()
     };
   }
 
@@ -2350,7 +2340,7 @@ function sfTutupHelper(){
   // Data dimuat dan disimpan lewat modul Firebase di bawah halaman ini.
   let D;
   function muat(teksTersimpan) {
-    D = teksTersimpan ? JSON.parse(teksTersimpan) : dataContoh();
+    D = teksTersimpan ? JSON.parse(teksTersimpan) : dataAwal();
     revive();
   }
   function revive() {
@@ -3021,6 +3011,7 @@ function sfTutupHelper(){
 
   // Dipanggil modul Firebase setelah login dan data pertama terbaca
   window.__helperBoot = function (teksTersimpan) {
+    NAMA_HELPER = window.__helperNamaUser || "Helper";
     muat(teksTersimpan);
     if (!teksTersimpan) simpan();
     $("sapa-kata").textContent = SAPAAN[0]();
@@ -3051,7 +3042,7 @@ const FARM_ID = "semarfarm-main";
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const refData = doc(db, "farms", FARM_ID, "helperData", "peralatan");
+const refData = doc(db, "farms", FARM_ID, "helperData", "peralatan-v2");
 window.__helperSimpan = (teks) => {
   setDoc(refData, { data: teks, updatedAt: serverTimestamp(), updatedBy: auth.currentUser ? auth.currentUser.uid : null })
     .catch(err => console.error("Simpan helper gagal:", err));
@@ -3061,6 +3052,7 @@ let mulai = false;
 onAuthStateChanged(auth, (user) => {
   if (!user || mulai) return;
   mulai = true;
+  window.__helperNamaUser = user.displayName || (user.email || "").split("@")[0] || "Helper";
   let sudahJalan = false;
   onSnapshot(refData, (snap) => {
     if (snap.metadata.hasPendingWrites) return;
