@@ -2389,7 +2389,7 @@ function sfTutupHelper(){
       "A1 – Kidul Wetan", "A2 – Kidul Kulon", "A3 – Tengah Wetan", "A4 – Tengah Kulon", "A5 – Lor Wetan", "A6 – Lor Kulon",
       "Bis sisi lor", "Bis sisi kidul", "Anyepan (samping gubuk)",
       "B1 – Wetan", "B2 – Tengah", "B3 – Kulon", "B4 – Lor", "B5 – Kidul",
-      "C1 – (isi nama)", "C2 – (isi nama)", "C3 – (isi nama)", "C4 – (isi nama)",
+      "C1 – Kidul Wetan", "C2 – Kidul Kulon", "C3 – Lor Wetan", "C4 – Lor Kukon",
       "Pompa air tawar Blok B", "Bis Blok B (1)", "Bis Blok B (2)", "Pompa air tawar Blok C", "Bis Blok C (perempatan)"
     ];
     const mesinAwal = [];
@@ -2447,7 +2447,32 @@ function sfTutupHelper(){
   let D;
   function muat(teksTersimpan) {
     D = teksTersimpan ? JSON.parse(teksTersimpan) : dataAwal();
+    // Migrasi nama kolam Blok C pada data Helper yang sudah tersimpan.
+    // Hanya mengganti empat placeholder lama; status, ID, dan riwayat lainnya tetap.
+    const namaKolamC = {
+      "C1 – (isi nama)": "C1 – Kidul Wetan",
+      "C2 – (isi nama)": "C2 – Kidul Kulon",
+      "C3 – (isi nama)": "C3 – Lor Wetan",
+      "C4 – (isi nama)": "C4 – Lor Kukon"
+    };
+    const gantiNamaKolam = nilai => {
+      if (typeof nilai !== "string") return nilai;
+      let hasil = nilai;
+      Object.entries(namaKolamC).forEach(([lama, baru]) => { hasil = hasil.split(lama).join(baru); });
+      return hasil;
+    };
+    let namaBerubah = false;
+    if (Array.isArray(D.kolam)) D.kolam = D.kolam.map(nama => {
+      const baru = gantiNamaKolam(nama); if (baru !== nama) namaBerubah = true; return baru;
+    });
+    (D.mesin || []).forEach(m => {
+      ["asal", "kolam"].forEach(k => { const baru = gantiNamaKolam(m[k]); if (baru !== m[k]) { m[k] = baru; namaBerubah = true; } });
+    });
+    (D.riwayat || []).forEach(item => {
+      if (typeof item.t === "string") { const baru = gantiNamaKolam(item.t); if (baru !== item.t) { item.t = baru; namaBerubah = true; } }
+    });
     revive();
+    if (namaBerubah) simpan();
   }
   function revive() {
     D.mesin.forEach(m => { m.cek = new Date(m.cek); m.log.forEach(l => l.w = new Date(l.w)); });
