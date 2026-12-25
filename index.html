@@ -2047,8 +2047,8 @@ onAuthStateChanged(auth, async user => {
 <style id="helperStyle">
 #helper-root{
     --bg: #111111; --surface: #181818; --surface-2: #202020; --border: #262626; --border-2: #303030;
-    --text: #f2f2f2; --muted: #8c8c8c; --faint: #5c5c5c; --accent: #f08a24; --accent-ink: #141414;
-    --accent-soft: rgba(240, 138, 36, .12); --ok: #86c28a; --warn: #e7b25a; --danger: #e0826f;
+    --text: #f3f5f8; --muted: #a0a8b4; --faint: #697382; --accent: #f08a24; --accent-ink: #171717;
+    --accent-soft: rgba(240, 138, 36, .14); --ok: #9eacbd; --warn: #f08a24; --danger: #ed7772;
     --radius-lg: 20px; --radius: 14px; --nav-h: 66px;
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -2178,6 +2178,76 @@ body.helper-mode:not(.demo-locked) > .app{display:none!important}
 body.helper-owner #helper-tutup{display:block}
 #helper-buka-side{display:none}
 body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka-side{display:flex}
+
+/* ===== Penyegaran UI Helper: premium dark, mobile-first ===== */
+#helper-root .hp-app{background:linear-gradient(180deg,#15191f 0%,#101317 42%,#101317 100%); color:var(--text)}
+#helper-root .topbar{background:rgba(18,22,28,.94);border-bottom-color:#2b323d}
+#helper-root .logo{box-shadow:0 7px 18px rgba(240,138,36,.18)}
+#helper-root .avatar{background:#242b35;border-color:#3a4350}
+#helper-root .screen{padding:18px 16px 12px;gap:0}
+#helper-root .hero{background:linear-gradient(135deg,#252c36 0%,#1b2028 100%);border:1px solid #343d49;border-left:3px solid var(--accent);box-shadow:0 12px 30px rgba(0,0,0,.16);padding:20px;border-radius:20px}
+#helper-root .hero .halo{font-size:clamp(24px,6vw,28px);letter-spacing:-.035em}
+#helper-root .hero .kata{color:#b4bdc9;line-height:1.55}
+#helper-root .stats{gap:9px;margin-top:12px}
+#helper-root .stat{background:#1b2028;border:1px solid #303946;border-radius:16px;padding:13px 12px;box-shadow:0 5px 14px rgba(0,0,0,.10)}
+#helper-root .stat .n{font-size:24px;letter-spacing:-.04em}
+#helper-root .stat .t{font-size:10px;line-height:1.35;color:#aab3c0}
+#helper-root .stat.hot .n{color:var(--danger)}
+#helper-root .stat.warn .n{color:var(--accent)}
+#helper-root .sect{margin:18px 0 9px}
+#helper-root .label{color:#aeb7c4;font-size:10px;letter-spacing:.12em}
+#helper-root .item{background:linear-gradient(145deg,#202630,#1a1f27);border:1px solid #303946;border-radius:15px;padding:14px;min-height:62px;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#helper-root .item:active{transform:scale(.985);background:#252d38;border-color:#596575}
+#helper-root .item .title{font-size:14px;line-height:1.4;color:#f1f3f6}
+#helper-root .item .meta{font-size:12px;line-height:1.45;color:#a1aab7}
+#helper-root .bar.ok{background:#8293a8}
+#helper-root .badge.ok{background:rgba(130,147,168,.16);color:#bdc9d8}
+#helper-root .badge.warn{background:rgba(240,138,36,.15);color:#ffad63}
+#helper-root .badge.red{background:rgba(237,119,114,.14);color:#ff9690}
+#helper-root .remind{background:#1d232c;border-color:#323c49;border-radius:15px;padding:13px 14px}
+#helper-root .remind .dot{background:var(--accent)}
+#helper-root .remind.ok .dot{background:#8293a8}
+#helper-root .remind .sub{color:#a3adba;line-height:1.4}
+#helper-root .btn{background:#252d38;border:1px solid #3b4654;border-radius:13px;min-height:44px;padding:11px 15px;color:#eef1f5;transition:filter .15s ease,transform .15s ease}
+#helper-root .btn:active{transform:scale(.985);filter:brightness(1.12)}
+#helper-root .btn.primary{background:linear-gradient(135deg,#ff9b43,#ed7b20);border-color:#f08a24;color:#171717;box-shadow:0 7px 18px rgba(240,138,36,.16)}
+#helper-root .btn.ghost{color:#b0bac7}
+#helper-root .chip,#helper-root .blok button{background:#1d232c;border-color:#3a4553;color:#dce2ea}
+#helper-root .chip.on,#helper-root .blok button.on{background:rgba(240,138,36,.13);border-color:var(--accent);color:#ffad63}
+#helper-root .blok button{border-radius:15px;padding:13px 8px}
+#helper-root .blok button span{color:#a6b0bd}
+#helper-root .field input[type=text],#helper-root .field textarea,#helper-root .select{background:#1d232c;border-color:#3a4553;color:#f3f5f8;min-height:46px}
+#helper-root .pick{background:#202630;border-color:#343e4b}
+#helper-root .timeline::before{background:#3a4553}
+#helper-root .tl::before{background:#222a35;border-color:var(--accent)}
+#helper-root .pager{padding-bottom:4px}
+#helper-root nav.tabs{background:rgba(27,32,40,.96);border-color:#394452;box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.04)}
+#helper-root nav.tabs button{color:#a0aab8;font-size:10px;min-height:52px}
+#helper-root nav.tabs button.on{color:#ffad63;background:rgba(240,138,36,.13)}
+#helper-root .hs-sheet{background:#1b2028;border-color:#3a4553;box-shadow:0 -18px 50px rgba(0,0,0,.35)}
+#helper-root .hs-grip{background:#657080}
+#helper-root .kv{background:#202630;border-color:#36414e}
+#helper-root .log{border-color:#465262;color:#b2bdca}
+#helper-root .empty{color:#a3adba;padding:22px 12px;line-height:1.5}
+#helper-root button:focus-visible,#helper-root input:focus-visible,#helper-root textarea:focus-visible,#helper-root select:focus-visible{outline:2px solid #ffad63;outline-offset:2px}
+@media (max-width:380px){
+  #helper-root .screen{padding-left:13px;padding-right:13px}
+  #helper-root .hero{padding:17px}
+  #helper-root .stats{gap:6px}
+  #helper-root .stat{padding:11px 9px}
+  #helper-root .stat .n{font-size:22px}
+  #helper-root .stat .t{font-size:9px}
+  #helper-root nav.tabs{margin-left:9px;margin-right:9px;padding:6px}
+  #helper-root nav.tabs button{font-size:9px}
+}
+@media (max-height:700px){
+  #helper-root .hero{padding-top:14px;padding-bottom:13px}
+  #helper-root .hero .kata{min-height:32px;margin-top:5px}
+  #helper-root .sect{margin-top:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  #helper-root *,#helper-root *::before,#helper-root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
 </style>
 <div id="helper-root">
 <button id="helper-tutup" onclick="sfTutupHelper()">Kembali ke SEMARfarm</button>
@@ -2504,15 +2574,15 @@ function sfTutupHelper(){
 
   // ===== DENAH =====
   const WARNA_STATUS = {
-    [NORMAL]: ["#97C459", "#3B6D11", "#173404"],
-    [BENGKEL]: ["#FAC775", "#854F0B", "#412402"],
+    [NORMAL]: ["#AAB8C8", "#52667E", "#202B39"],
+    [BENGKEL]: ["#F6B06D", "#A85B22", "#4A2B19"],
     [RUSAK]: ["#F09595", "#A32D2D", "#501313"]
   };
   const WARNA_AUTOFEEDER = "#B4B2A9";
   // Penanda status: kincir ikon sama, tanda kecil di pojok kanan bawah (centang / kunci inggris / silang)
   const BADGE = {
-    [NORMAL]: { bg: "#3B6D11", ikon: (x, y) => `<path d="M${x-3} ${y} L${x-1} ${y+2.2} L${x+3} ${y-2.4}" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` },
-    [BENGKEL]: { bg: "#EF9F27", ikon: (x, y) => `<g transform="rotate(45 ${x} ${y})"><rect x="${x-1.1}" y="${y-3.6}" width="2.2" height="7.2" rx="1.1" fill="#2b2b2b"/><circle cx="${x}" cy="${y-3.6}" r="1.9" fill="#2b2b2b"/></g>` },
+    [NORMAL]: { bg: "#52667E", ikon: (x, y) => `<path d="M${x-3} ${y} L${x-1} ${y+2.2} L${x+3} ${y-2.4}" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>` },
+    [BENGKEL]: { bg: "#E98A38", ikon: (x, y) => `<g transform="rotate(45 ${x} ${y})"><rect x="${x-1.1}" y="${y-3.6}" width="2.2" height="7.2" rx="1.1" fill="#2b2b2b"/><circle cx="${x}" cy="${y-3.6}" r="1.9" fill="#2b2b2b"/></g>` },
     [RUSAK]: { bg: "#E24B4A", ikon: (x, y) => `<path d="M${x-2.2} ${y-2.2} L${x+2.2} ${y+2.2} M${x+2.2} ${y-2.2} L${x-2.2} ${y+2.2}" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>` }
   };
   const badgeStatus = (cx, cy, status, rb = 6) => {
