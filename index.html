@@ -2248,6 +2248,27 @@ body.can-open-helper:not(.demo-locked):not(.helper-mode) #helper-buka-side{displ
 @media (prefers-reduced-motion:reduce){
   #helper-root *,#helper-root *::before,#helper-root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* ===== Perbaikan viewport iPhone: tombol kembali + scroll konten ===== */
+#helper-root{height:100dvh;min-height:0}
+#helper-root .hp-app{height:100%;min-height:0}
+body.helper-owner #helper-root .hp-app{height:calc(100dvh - 42px);min-height:0}
+#helper-root .topbar{flex:0 0 auto}
+#helper-root .screen{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-bottom:18px}
+#helper-root .screen.active{display:flex}
+#helper-root .hero{flex:0 0 auto;min-height:max-content;overflow:visible}
+#helper-root .hero .kata{min-height:0;white-space:normal;overflow-wrap:anywhere}
+#helper-root .hero .dots{flex:0 0 auto}
+#helper-root .stats{flex:0 0 auto}
+#helper-root nav.tabs{flex:0 0 auto;margin-bottom:calc(8px + env(safe-area-inset-bottom));}
+#helper-root #s-beranda .grow{min-height:90px;flex:1 0 auto}
+#helper-root #s-beranda #daftar-perhatian{overflow:visible}
+#helper-tutup{min-height:32px;margin-top:6px;margin-bottom:6px}
+@media (max-height:760px){
+ body.helper-owner #helper-root .hp-app{height:calc(100dvh - 42px)}
+ #helper-root .screen{padding-top:12px}
+ #helper-root .hero{padding-top:14px;padding-bottom:14px}
+}
 </style>
 <div id="helper-root">
 <button id="helper-tutup" onclick="sfTutupHelper()">Kembali ke SEMARfarm</button>
