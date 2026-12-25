@@ -2698,6 +2698,42 @@ function sfTutupHelper(){
   const titikPompa = (cx, cy, m) => `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonPompa(cx, cy, 11)}${badgeStatus(cx + 8, cy + 8, m.status, 6)}</g>`;
   const kosongSvg = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5c5c5c" stroke-width="1" stroke-dasharray="3 3"/>`;
 
+  // ===== ARUS KOLAM & SEMBURAN KINCIR (dari pratinjau denah) =====
+  // Hanya visual: data, status, ikon kincir, dan label tetap dari data aplikasi.
+  if (!document.getElementById("arus-css")) document.head.insertAdjacentHTML("beforeend", `<style id="arus-css">
+    .arus-kolam{--k:1}.arus-kolam.arus-lemah{--k:2.6}
+    .arus-lajur{fill:none;stroke-linecap:round;animation-name:arus-jalan;animation-timing-function:linear;animation-iteration-count:infinite;opacity:var(--o,.5)}
+    .arus-kolam.arus-lemah .arus-lajur{opacity:calc(var(--o,.5) * .45)}
+    @keyframes arus-jalan{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+    .semburan-zona{fill:#9bdced;opacity:.07}
+    .semburan-garis{fill:none;stroke:#d4f6fc;stroke-linecap:round;animation-name:arus-jalan;animation-timing-function:linear;animation-iteration-count:infinite}
+  </style>`);
+  let arusSeq = 0;
+  const ARAH_KINCIR = [0, 90, 270, 180]; // kincir 1 kiri atas ke kanan, 2 kanan atas ke bawah, 3 kiri bawah ke atas, 4 kanan bawah ke kiri
+  const lajurArus = (x0, y0, w, h, lemah) => {
+    const id = "arus" + (++arusSeq), sk = Math.min(w, h);
+    const lajur = [...Array(9).keys()].map(k => {
+      const inset = sk * (0.045 + k * 0.035), rx = Math.max(4, 22 - k * 2.2).toFixed(1);
+      const dash = [30,22,38,18,26,34,20,42,24][k], dur = [5.2,6.4,4.6,7.2,5.8,4.9,6.9,5.4,7.8][k];
+      const delay = (-k * 0.9).toFixed(1), op = [.35,.5,.3,.55,.4,.25,.5,.3,.45][k], wdt = [2.4,1.6,1.2,2,1.4,1,1.8,1.1,1.5][k];
+      return `<rect class="arus-lajur" x="${(x0 + inset).toFixed(1)}" y="${(y0 + inset).toFixed(1)}" width="${(w - 2 * inset).toFixed(1)}" height="${(h - 2 * inset).toFixed(1)}" rx="${rx}" pathLength="100" stroke="url(#${id})" stroke-width="${wdt}" stroke-dasharray="${dash} ${100 - dash}" style="--o:${op};animation-duration:calc(${dur}s * var(--k,1));animation-delay:${delay}s"/>`;
+    }).join("");
+    return `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7fd6e6" stop-opacity="0"/><stop offset=".5" stop-color="#d4f6fc"/><stop offset="1" stop-color="#7fd6e6" stop-opacity="0"/></linearGradient><g class="arus-kolam${lemah ? " arus-lemah" : ""}">${lajur}</g>`;
+  };
+  // Semburan hanya untuk kincir yang normal; kincir lain tidak menyembur.
+  const semburan = (cx, cy, ang, jarak, aktif) => {
+    if (!aktif) return "";
+    const L = Math.max(30, jarak - 12), N = 7;
+    const lebar = [1.6,1,1.4,.9,1.8,1.1,1.5], goresan = [64,48,72,56,68,52,76], durasi = [2.2,2.9,2.5,3.3,2.7,2.4,3.0], opasitas = [.85,.5,.7,.4,.9,.55,.75];
+    let out = `<path class="semburan-zona" d="M10 -16 C${(L*.4).toFixed(1)} -11 ${(L*.75).toFixed(1)} -4 ${L} -1 Q${L+3} 0 ${L} 1 C${(L*.75).toFixed(1)} 4 ${(L*.4).toFixed(1)} 11 10 16 Z"/>`;
+    for (let j = 0; j < N; j++) {
+      const t = (j / (N - 1)) * 2 - 1, y0 = t * 13, y1 = t * 1.6, bow = t * 2.5 + (j % 2 ? 1.2 : -1.2);
+      const xa = 10 + (j % 3) * 2, xb = L - (j % 2) * 6 - 2;
+      out += `<path class="semburan-garis" pathLength="100" d="M${xa} ${y0.toFixed(2)} Q${(L*.5).toFixed(1)} ${bow.toFixed(2)} ${xb} ${y1.toFixed(2)}" stroke-width="${lebar[j]}" stroke-dasharray="${goresan[j]} ${100 - goresan[j]}" opacity="${opasitas[j]}" style="animation-duration:${durasi[j]}s;animation-delay:${(-j * 0.35).toFixed(2)}s"/>`;
+    }
+    return `<g transform="translate(${cx} ${cy}) rotate(${ang})">${out}</g>`;
+  };
+
   function gambarDenah() {
     return blokPilih === "B" ? gambarDenahB2() : blokPilih === "C" ? gambarDenahC() : gambarDenahA();
   }
@@ -2728,6 +2764,7 @@ function sfTutupHelper(){
       const kode = bagian[0];
       const nm = bagian.slice(1).join(" – ");
       s += `<rect x="${x0}" y="${y0}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += lajurArus(x0, y0, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x0 + 78}" y="${y0 + 22}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(kode)}</text>`;
       if (nm) s += `<text x="${x0 + 78}" y="${y0 + 42}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8c8c8c">${esc(nm)}</text>`;
       const kiri = x0 < 100;
@@ -2737,7 +2774,7 @@ function sfTutupHelper(){
         const m = mById(k * 4 + n);
         const cx = x0 + DXA[n - 1], cy = y0 + DYA[n - 1];
         if (!m) continue;
-        s += m.kolam === nama ? titikStatus(cx, cy, m, n) : kosongSvg(cx, cy, 10);
+        s += m.kolam === nama ? semburan(cx, cy, ARAH_KINCIR[n - 1], [116, 70, 70, 116][n - 1], m.status === NORMAL) + titikStatus(cx, cy, m, n) : kosongSvg(cx, cy, 10);
       }
       const masuk = D.mesin.filter(m => m.kolam === nama && !(m.id >= k * 4 + 1 && m.id <= k * 4 + 4));
       masuk.forEach((m, i) => { s += titikStatus(x0 + 40 + i * 40, y0 + 135, m, ""); });
@@ -2775,6 +2812,7 @@ function sfTutupHelper(){
       const kode = "B" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
       s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
 
@@ -2782,7 +2820,7 @@ function sfTutupHelper(){
       const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
       pts.forEach((p, j) => {
         const cx = x + p[0], cy = y + p[1];
-        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 10);
+        if (ms[j]) s += (j < 4 ? semburan(cx, cy, ARAH_KINCIR[j], 100, ms[j].status === NORMAL) : "") + titikStatus(cx, cy, ms[j], j + 1, 10);
         else s += kosongSvg(cx, cy, 10);
       });
     });
@@ -2814,6 +2852,7 @@ function sfTutupHelper(){
       const kode = "C" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
       s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
     });
@@ -2823,7 +2862,7 @@ function sfTutupHelper(){
       const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
       ptsC.forEach((p, j) => {
         const cx = x + p[0], cy = y + p[1];
-        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 10);
+        if (ms[j]) s += (j < 4 ? semburan(cx, cy, ARAH_KINCIR[j], 100, ms[j].status === NORMAL) : "") + titikStatus(cx, cy, ms[j], j + 1, 10);
         else s += kosongSvg(cx, cy, 10);
       });
     });
@@ -2874,6 +2913,7 @@ function sfTutupHelper(){
       const kode = "B" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
       s += `<rect x="${x}" y="${y}" width="${PETAK}" height="${PETAK}" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += lajurArus(x, y, PETAK, PETAK, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + PETAK / 2}" y="${y - 14}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + PETAK / 2}" y="${y - 30}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
 
@@ -2881,7 +2921,7 @@ function sfTutupHelper(){
       const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
       pts.forEach((p, j) => {
         const cx = x + p[0], cy = y + p[1];
-        if (ms[j]) s += titikStatus(cx, cy, ms[j], j + 1, 8);
+        if (ms[j]) s += (j < 4 ? semburan(cx, cy, ARAH_KINCIR[j], 66, ms[j].status === NORMAL) : "") + titikStatus(cx, cy, ms[j], j + 1, 8);
         else s += kosongSvg(cx, cy, 8);
       });
     });
