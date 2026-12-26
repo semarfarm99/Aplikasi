@@ -3067,16 +3067,23 @@ function sfTutupHelper(){
     const m = mById(id);
     const kat = KATEGORI_RUSAK[jenisKategori(m)];
     const bagian = rusakDraft.kind && kat[rusakDraft.kind] ? kat[rusakDraft.kind] : [];
+    const adaJenis = !!rusakDraft.kind;
+    const adaBagian = adaJenis && rusakDraft.parts.length > 0;
+    const langkahJenis = adaJenis
+      ? `<div class="rep-step selesai"><span class="rep-no"><i class="rep-dot"></i></span><span class="rep-step-teks">Jenis kerusakan</span><span class="rep-pilihan">${esc(rusakDraft.kind)}</span><button class="rep-ubah" data-act="rk-ubah" data-m="${m.id}">Ubah</button></div>`
+      : `<div class="rep-step aktif"><span class="rep-no">1</span><span class="rep-step-teks">Pilih jenis kerusakan</span></div>
+         <div class="chips">${Object.keys(kat).map(k => `<button class="chip" data-act="rk-kind" data-m="${m.id}" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div>`;
+    const langkahBagian = !adaJenis
+      ? `<div class="rep-kosong">Bagian akan muncul setelah jenis dipilih</div>`
+      : `<div class="rep-step ${adaBagian ? "selesai" : "aktif"}"><span class="rep-no">${adaBagian ? '<i class="rep-dot"></i>' : "2"}</span><span class="rep-step-teks">Pilih bagian yang rusak</span><span class="rep-hint">bisa lebih dari satu</span></div>
+         <div class="chips">${bagian.map(p => `<button class="chip ${rusakDraft.parts.includes(p) ? "on" : ""}" data-act="rk-part" data-m="${m.id}" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
     openSheet(`<div class="rep">
       <div class="rep-head"><div class="hs-title">Catat kerusakan</div>
       <div class="rep-sub">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
-      <div class="rep-label">Jenis kerusakan</div>
-      <div class="chips">${Object.keys(kat).map(k => `<button class="chip ${rusakDraft.kind === k ? "on" : ""}" data-act="rk-kind" data-m="${m.id}" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div>
-      <div class="rep-label">Bagian yang rusak</div>
-      <div class="chips">${bagian.length ? bagian.map(p => `<button class="chip ${rusakDraft.parts.includes(p) ? "on" : ""}" data-act="rk-part" data-m="${m.id}" data-v="${esc(p)}">${esc(p)}</button>`).join("") : `<span class="rep-sub">Pilih jenis kerusakan dulu</span>`}</div>
+      <div class="rep-flow">${langkahJenis}${langkahBagian}</div>
       <div class="field"><div class="rep-label">Catatan (opsional)</div>
         <textarea id="in-kondisi" placeholder="contoh: dinamo macet saat jadwal pakan, bunyi kasar">${esc(rusakDraft.kondisi)}</textarea></div>
-      <button class="btn primary" data-act="rusak-go" data-m="${m.id}">Simpan kerusakan</button>
+      <button class="btn primary" data-act="rusak-go" data-m="${m.id}" ${adaBagian ? "" : "disabled"}>Simpan kerusakan</button>
       <button class="btn ghost" data-act="tutup">Batal</button>
     </div>`);
   }
@@ -3241,6 +3248,10 @@ function sfTutupHelper(){
     if (act === "rusak-buka") { rusakDraft = { kind: "", parts: [], kondisi: "" }; openRusakBuka(Number(t.dataset.m)); return; }
 
     const m = mById(Number(t.dataset.m));
+    if (act === "rk-ubah") {
+      rusakDraft.kondisi = $("in-kondisi").value; rusakDraft.kind = ""; rusakDraft.parts = [];
+      openRusakBuka(m.id); return;
+    }
     if (act === "rk-kind" || act === "rk-part") {
       rusakDraft.kondisi = $("in-kondisi").value;
       if (act === "rk-kind") { rusakDraft.kind = t.dataset.v; rusakDraft.parts = []; }
@@ -5295,5 +5306,20 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 #helper-root #r-list .tl .ev{padding:12px 14px 10px;border-bottom:1.5px dashed #3b4756;border-radius:16px 16px 0 0;font-size:14px;font-weight:600;line-height:1.35;background:radial-gradient(circle at 0 100%,#111 9px,transparent 9.5px),radial-gradient(circle at 100% 100%,#111 9px,transparent 9.5px),var(--card-bg)}
 #helper-root #r-list .tl .rdet{margin:0;padding:10px 14px 12px;border:0;border-radius:0;background:none}
 #helper-root #r-list .tl .when{padding:0 14px 12px}
+#helper-root .rep-step{display:flex;align-items:center;gap:9px;margin:10px 0 4px;font-size:14px;font-weight:650;color:#e8edf3}
+#helper-root .rep-step.aktif .rep-no{background:#f08a24;color:#111}
+#helper-root .rep-step.selesai .rep-no{background:rgba(240,138,36,.18);color:#ffad63}
+#helper-root .rep-no{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#262e39;color:var(--card-muted)}
+#helper-root .rep-step-teks{flex:1}
+#helper-root .rep-hint{font-size:12px;font-weight:500;color:var(--card-muted)}
+#helper-root .rep-pilihan{font-size:13px;font-weight:600;color:#ffad63}
+#helper-root .rep-ubah{border:0;background:none;color:var(--card-muted);font-family:inherit;font-size:12px;font-weight:600;text-decoration:underline;padding:0 0 0 4px}
+#helper-root .rep-kosong{border:1.5px dashed #3b4756;border-radius:14px;padding:14px;text-align:center;font-size:13px;color:var(--card-muted)}
+#helper-root .rep .btn[disabled]{opacity:.45;cursor:not-allowed}
+#helper-root .rep-flow{position:relative}
+#helper-root .rep-flow::before{content:"";position:absolute;left:10px;top:14px;bottom:14px;width:2px;border-radius:2px;background:rgba(240,138,36,.45)}
+#helper-root .rep-flow .chips{padding-left:32px}
+#helper-root .rep-flow .rep-kosong{margin-left:32px}
+#helper-root .rep-dot{display:block;width:9px;height:9px;border-radius:50%;background:#f08a24;box-shadow:0 0 0 3px #1b2128}
 </style>
 </body></html>
