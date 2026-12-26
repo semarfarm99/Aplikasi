@@ -288,6 +288,13 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
 .dup-warn p{margin:0 0 8px}
 .dup-warn button{font-size:12px;padding:7px 12px}
 .sync-badge{font-size:10px;font-weight:700;color:#9a5b12;background:#fff1e0;border:1px solid #f3c9a0;border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+/* Tampilan tiket: garis waktu dengan bulatan oranye dan lekukan di sisi kartu */
+.hist-cycle{position:relative;padding-left:22px}
+.hist-cycle::before{content:"";position:absolute;left:8px;top:26px;bottom:8px;width:2px;background:#d5dae0;border-radius:2px}
+.hist-row{position:relative;background:radial-gradient(circle at 0 50%,#f4f5f6 8px,transparent 8.5px),radial-gradient(circle at 100% 50%,#f4f5f6 8px,transparent 8.5px),#fff}
+.hist-row::before{content:"";position:absolute;left:-19px;top:20px;width:12px;height:12px;border-radius:50%;background:#f28b4a;box-shadow:0 0 0 4px #f4f5f6}
+.hist-row>:first-child{border-bottom:1.5px dashed #d5dae0;padding-bottom:8px;margin-bottom:8px}
 </style>
 </head>
 <body>

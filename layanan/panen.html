@@ -405,6 +405,15 @@ body[data-screen="weigh"] .remind{display:none!important}
 .splashbar{width:120px;height:3px;border-radius:9px;background:#2a2f36;margin:22px auto 0;overflow:hidden}
 .splashbar i{display:block;height:100%;width:0;background:#f08c3a;border-radius:9px;animation:splashFill 1.3s var(--ease) forwards}
 @keyframes splashFill{to{width:100%}}
+
+/* Tampilan tiket: garis waktu dengan bulatan oranye, lekukan, dan garis putus-putus */
+#history .block-group{position:relative;padding-left:22px}
+#history .block-group::before{content:"";position:absolute;left:8px;top:48px;bottom:14px;width:2px;background:#303a47;border-radius:2px}
+#history .hz-card{position:relative;padding:0;border-radius:18px;overflow:visible}
+#history .hz-card::before{content:"";position:absolute;left:-19px;top:22px;width:12px;height:12px;border-radius:50%;background:#f28b4a;box-shadow:0 0 0 4px var(--bg)}
+#history .hz-card>.hz-head{margin:0;padding:14px 16px 12px;border-bottom:1.5px dashed #3b4756;border-radius:18px 18px 0 0;background:radial-gradient(circle at 0 100%,var(--bg) 9px,transparent 9.5px),radial-gradient(circle at 100% 100%,var(--bg) 9px,transparent 9.5px),var(--card)}
+#history .hz-card>:not(.hz-head){padding-left:16px;padding-right:16px}
+#history .hz-card>:last-child{padding-bottom:16px}
 </style></head>
 <body>
 <div class="splash" id="splash"><div class="splashinner"><div class="splashmark"><span></span></div><div class="splashbrand">SEMARFARM</div><div class="splashname">Timbang Panen</div><div class="splashbar"><i></i></div></div></div>
