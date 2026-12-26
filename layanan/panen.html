@@ -434,6 +434,19 @@ body[data-screen="weigh"] .remind{display:none!important}
 /* indikator Selesai: hanya tulisan hijau neon */
 .hz-pill.done{background:none;border:0;padding:0;color:#39ff88;font-size:11px;font-weight:800;letter-spacing:.04em;text-shadow:0 0 8px rgba(57,255,136,.55);box-shadow:none}
 .hz-pill.done::before{content:none}
+* animasi menyamai app utama */
+:root{--motion-spring:cubic-bezier(.2,1.35,.35,1)}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+@keyframes sheetSpring{0%{opacity:.5;transform:translateY(44px) scale(.985)}65%{opacity:1;transform:translateY(-5px) scale(1.005)}100%{transform:translateY(0) scale(1)}}
+@keyframes navSelect{0%{transform:scale(.94)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes sfBottomNavEnter{from{opacity:0;transform:translate3d(0,22px,0)} to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes toastMorph{0%{opacity:0;transform:translate(-50%,-12px) scale(.86)}65%{opacity:1;transform:translate(-50%,2px) scale(1.04)}100%{transform:translate(-50%,0) scale(1)}}
+.bnav{animation:sfBottomNavEnter .68s .10s cubic-bezier(.2,.75,.25,1) both}
+.bnav-pill{transition:transform .24s ease,width .2s ease,opacity .24s ease}
+.bnav button.on svg{transform:none;animation:navSelect .34s var(--motion-spring) both}
+.dialogback.show{animation:overlayFade .24s ease both}
+.dialogback.show .dialog{animation:sheetSpring .52s var(--motion-spring) both}
+@media (prefers-reduced-motion:reduce){.bnav,.bnav button.on svg,.dialogback.show,.dialogback.show .dialog{animation:none!important}}
 </style></head>
 <body>
 <div class="splash" id="splash"><div class="splashinner"><div class="splashmark"><span></span></div><div class="splashbrand">SEMARFARM</div><div class="splashname">Timbang Panen</div><div class="splashbar"><i></i></div></div></div>
