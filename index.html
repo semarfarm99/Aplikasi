@@ -2309,6 +2309,37 @@ body.helper-owner #helper-root .hp-app{height:calc(100dvh - 42px);min-height:0}
 #helper-root .hs-body{padding-bottom:4px}
 #helper-root .kv{grid-template-columns:minmax(88px,110px) minmax(0,1fr);overflow-wrap:anywhere}
 #helper-root .log{line-height:1.55;overflow-wrap:anywhere}
+/* Sheet perbaikan kerusakan: gaya lebih ringan dan modern */
+#helper-root .rep{ display: flex; flex-direction: column; gap: 10px; }
+#helper-root .rep .rep-head{ display: flex; flex-direction: column; gap: 4px; }
+#helper-root .rep .rep-sub{ font-size: 13px; color: var(--muted); }
+#helper-root .rep .rep-label{ font-size: 12px; font-weight: 650; color: #c9d1db; letter-spacing: .01em; margin-top: 4px; }
+#helper-root .rep .chips{ gap: 8px; }
+#helper-root .rep .chip{ padding: 10px 15px; font-size: 13px; border-radius: 999px; background: #161b21; border-color: #2a323c; transition: background .18s ease, border-color .18s ease, box-shadow .18s ease; }
+#helper-root .rep .chip.on{ background: linear-gradient(135deg, rgba(255,155,67,.2), rgba(240,138,36,.08)); border-color: #f08a24; color: #ffc07f; box-shadow: 0 0 0 3px rgba(240,138,36,.12); }
+#helper-root .rep .field textarea{ border-radius: 16px; background: #161b21; border-color: #2a323c; min-height: 88px; }
+#helper-root .rep .btn{ border-radius: 16px; min-height: 52px; font-size: 15px; font-weight: 650; }
+#helper-root .rep .btn.primary{ box-shadow: 0 10px 24px rgba(240,138,36,.2); }
+#helper-root .rep .btn.ghost{ min-height: 44px; }
+#helper-root .rep .rep-card{ background: #161b21; border: 1px solid #2a323c; border-radius: 18px; padding: 14px 15px; display: flex; flex-direction: column; gap: 6px; }
+#helper-root .rep .rep-card small{ font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+#helper-root .rep .rep-card strong{ font-size: 14px; font-weight: 650; line-height: 1.4; }
+#helper-root .rep .status-pill{ align-self: flex-start; font-size: 12px; font-weight: 650; padding: 5px 11px; border-radius: 999px; background: rgba(226,91,91,.12); color: #ff9a9a; }
+#helper-root .rep .status-pill.ok{ background: rgba(34,197,94,.12); color: #86efac; }
+#helper-root .rep .status-pill.work{ background: rgba(240,138,36,.14); color: #ffc07f; }
+#helper-root .rep .riwayat{ display: flex; flex-direction: column; gap: 10px; background: #161b21; border: 1px solid #2a323c; border-radius: 18px; padding: 14px 15px; }
+#helper-root .rep .riwayat-item{ display: flex; gap: 10px; font-size: 12.5px; color: #c9d1db; line-height: 1.45; }
+#helper-root .rep .riwayat-item::before{ content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f08a24; margin-top: 6px; flex: 0 0 auto; }
+#helper-root .rep .riwayat-item time{ color: var(--muted); font-size: 11px; display: block; }
+#helper-root .pinjam .blok-grup{ display: flex; flex-direction: column; gap: 8px; }
+#helper-root .pinjam .blok-head{ display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 650; color: #c9d1db; padding: 0 2px; }
+#helper-root .pinjam .blok-head .muted{ font-size: 12px; font-weight: 500; }
+#helper-root .pinjam .pinjam-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#helper-root .pinjam .pinjam-kolam{ display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px; padding: 11px 13px; border-radius: 16px; background: #161b21; border: 1px solid #2a323c; color: #eef1f5; text-align: left; transition: border-color .18s ease, background .18s ease; }
+#helper-root .pinjam .pinjam-kolam:active{ transform: scale(.985); }
+#helper-root .pinjam .pinjam-kolam:hover, #helper-root .pinjam .pinjam-kolam:focus-visible{ border-color: #f08a24; background: rgba(240,138,36,.08); }
+#helper-root .pinjam .pinjam-kolam b{ font-size: 15px; font-weight: 650; color: #eef1f5; line-height: 1.3; }
+#helper-root .pinjam .pinjam-kolam small{ font-size: 11px; color: #ffad63; font-weight: 600; letter-spacing: .03em; }
 #helper-root nav.tabs{padding:6px;gap:4px}
 #helper-root nav.tabs button{min-height:54px;font-size:10px}
 #helper-root nav.tabs button svg{width:21px;height:21px}
@@ -2406,7 +2437,7 @@ function sfTutupHelper(){
   const JENIS_OPSI = ["Kincir", "Pompa Robotex", "Pompa Fanbel", "Autofeeder", "Lampu kolam", "Lampu sorot", "Genset", "MCB", "Panel"];
   const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
   const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-  const BATAS_BENGKEL = 3, BATAS_CEK = 3, PER_HAL = 6, PER_BERANDA = 3;
+  const BATAS_BENGKEL = 3, PER_HAL = 6, PER_BERANDA = 3;
   const BLOK = [
     { kode: "A", nama: "Blok A", jumlah: 6 },
     { kode: "B", nama: "Blok B", jumlah: 5 },
@@ -2415,8 +2446,7 @@ function sfTutupHelper(){
 
   // ===== Utilitas waktu =====
   const now = new Date();
-  const lalu = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9, 0);
-  const tglPendek = d => `${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)}`;
+    const tglPendek = d => `${d.getDate()} ${BULAN[d.getMonth()].slice(0,3)}`;
   const tglJam = d => `${tglPendek(d)}, ${String(d.getHours()).padStart(2,"0")}.${String(d.getMinutes()).padStart(2,"0")}`;
   const selisih = (a, b) => Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
 
@@ -2428,7 +2458,6 @@ function sfTutupHelper(){
   // ===== Data contoh =====
   function dataAwal() {
     // Mulai dari tata letak asli, tanpa kerusakan atau riwayat contoh.
-    const lalu = () => new Date();
     // Blok A = Gubuk Lor: 6 kolam, 4 kincir tiap kolam. Blok B: B1–B3 6 kincir, B4–B5 4 kincir.
     const K = [
       "A1 – Kidul Wetan", "A2 – Kidul Kulon", "A3 – Tengah Wetan", "A4 – Tengah Kulon", "A5 – Lor Wetan", "A6 – Lor Kulon",
@@ -2441,39 +2470,38 @@ function sfTutupHelper(){
     let idm = 1;
     for (let k = 0; k < 6; k++) {
       for (let n = 1; n <= 4; n++) {
-        mesinAwal.push({ id: idm, jenis: "Kincir " + n, asal: K[k], kolam: K[k], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((idm % 4) + 1), log: [] });
+        mesinAwal.push({ id: idm, jenis: "Kincir " + n, asal: K[k], kolam: K[k], status: NORMAL, bengkel: null, detail: "Normal", log: [] });
         idm++;
       }
     }
-    const cari = id => mesinAwal.find(x => x.id === id);
     mesinAwal.push(
-      { id: 25, jenis: "Pompa Anyepan", asal: K[8], kolam: K[8], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
-      { id: 26, jenis: "Pompa Bis Lor", asal: K[6], kolam: K[6], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
-      { id: 27, jenis: "Pompa Bis Kidul", asal: K[7], kolam: K[7], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(0), log: [] }
+      { id: 25, jenis: "Pompa Anyepan", asal: K[8], kolam: K[8], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: 26, jenis: "Pompa Bis Lor", asal: K[6], kolam: K[6], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: 27, jenis: "Pompa Bis Kidul", asal: K[7], kolam: K[7], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] }
     );
     // Kincir Blok B: id 28 sampai 53
     let idB = 28;
     [9, 10, 11, 12, 13].forEach((ki, bi) => {
       const jumlah = bi < 3 ? 6 : 4;
       for (let j = 1; j <= jumlah; j++) {
-        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((j % 3) + 1), log: [] });
+        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", log: [] });
         idB++;
       }
     });
     // Kincir Blok C: 4 kincir tiap kolam, lanjut dari id Blok B
     [14, 15, 16, 17].forEach(ki => {
       for (let j = 1; j <= 4; j++) {
-        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", cek: lalu((j % 3) + 1), log: [] });
+        mesinAwal.push({ id: idB, jenis: "Kincir " + j, asal: K[ki], kolam: K[ki], status: NORMAL, bengkel: null, detail: "Normal", log: [] });
         idB++;
       }
     });
     // Pompa Blok B (3 unit) dan Blok C (2 unit), tidak terkait kolam
     mesinAwal.push(
-      { id: idB++, jenis: "Pompa Air Tawar", asal: K[18], kolam: K[18], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
-      { id: idB++, jenis: "Pompa Bis", asal: K[19], kolam: K[19], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
-      { id: idB++, jenis: "Pompa Bis", asal: K[20], kolam: K[20], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] },
-      { id: idB++, jenis: "Pompa Air Tawar", asal: K[21], kolam: K[21], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(1), log: [] },
-      { id: idB++, jenis: "Pompa Bis", asal: K[22], kolam: K[22], status: NORMAL, bengkel: null, detail: "Berjalan normal", cek: lalu(2), log: [] }
+      { id: idB++, jenis: "Pompa Air Tawar", asal: K[18], kolam: K[18], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[19], kolam: K[19], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[20], kolam: K[20], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: idB++, jenis: "Pompa Air Tawar", asal: K[21], kolam: K[21], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] },
+      { id: idB++, jenis: "Pompa Bis", asal: K[22], kolam: K[22], status: NORMAL, bengkel: null, detail: "Berjalan normal", log: [] }
     );
     return {
       kolam: K,
@@ -2520,7 +2548,7 @@ function sfTutupHelper(){
     if (namaBerubah) simpan();
   }
   function revive() {
-    D.mesin.forEach(m => { m.cek = new Date(m.cek); m.log.forEach(l => l.w = new Date(l.w)); });
+    D.mesin.forEach(m => { delete m.cek; m.log.forEach(l => l.w = new Date(l.w)); });
     D.batches.forEach(b => b.tgl = new Date(b.tgl));
     D.riwayat.forEach(r => r.w = new Date(r.w));
     D.genset = D.genset ? new Date(D.genset) : null;
@@ -2577,13 +2605,6 @@ function sfTutupHelper(){
     D.batches.forEach(b => {
       const d = selisih(now, b.tgl);
       if (d >= BATAS_BENGKEL) hasil.push({ tipe: "b", id: b.id, judul: `Kiriman ${b.id} sudah ${d} hari di bengkel`, sub: `${b.mesin.length} mesin menunggu diambil`, warn: true });
-    });
-    D.kolam.forEach((k, i) => {
-      if (!adalahKolam(k)) return;
-      const ms = D.mesin.filter(m => m.kolam === k);
-      if (!ms.length) return;
-      const terlama = Math.max(...ms.map(m => selisih(now, m.cek)));
-      if (terlama >= BATAS_CEK) hasil.push({ tipe: "k", id: i, judul: `${k} belum dicek ${terlama} hari`, sub: `${ms.length} mesin di kolam ini`, warn: true });
     });
     return hasil;
   }
@@ -2664,11 +2685,6 @@ function sfTutupHelper(){
   }
 
   // ===== DENAH =====
-  const WARNA_STATUS = {
-    [NORMAL]: ["#AAB8C8", "#52667E", "#202B39"],
-    [BENGKEL]: ["#F6B06D", "#A85B22", "#4A2B19"],
-    [RUSAK]: ["#F09595", "#A32D2D", "#501313"]
-  };
   const WARNA_AUTOFEEDER = "#B4B2A9";
   // Penanda status: kincir ikon sama, tanda kecil di pojok kanan bawah (centang / kunci inggris / silang)
   const BADGE = {
@@ -2681,10 +2697,17 @@ function sfTutupHelper(){
     return `<circle cx="${cx}" cy="${cy}" r="${rb}" fill="${b.bg}" stroke="#2b2b2b" stroke-width="1"/>${b.ikon(cx, cy)}`;
   };
   // Ikon denah: kincir tampak atas (8 baling-baling, as berisi nomor), pompa (motor + pipa), gubuk (atap pintu oranye)
-  const ikonKincir = (cx, cy, r, label, putar = false) => {
-    let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#303c46" stroke="#e6edf1" stroke-width="1.4"/>`;
+  // Warna kincir mengikuti status: normal kuning, rusak merah, di bengkel abu-abu dengan ring oranye putus-putus
+  const KINCIR_WARNA = {
+    normal: { baling: "#facc15", sisi: "#ffe36e", ring: "#e6edf1", ringW: 1.4, ringDash: "" },
+    rusak: { baling: "#ef4444", sisi: "#fca5a5", ring: "#ef4444", ringW: 2.2, ringDash: "" },
+    bengkel: { baling: "#64748b", sisi: "#94a3b8", ring: "#E98A38", ringW: 2.2, ringDash: "3 2" }
+  };
+  const ikonKincir = (cx, cy, r, label, putar = false, kondisi = "normal") => {
+    const w = KINCIR_WARNA[kondisi] || KINCIR_WARNA.normal;
+    let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#303c46" stroke="${w.ring}" stroke-width="${w.ringW}"${w.ringDash ? ` stroke-dasharray="${w.ringDash}"` : ""}/>`;
     let baling = "";
-    for (let k = 0; k < 8; k++) baling += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#facc15" stroke="#ffe36e" stroke-width=".35" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
+    for (let k = 0; k < 8; k++) baling += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="${w.baling}" stroke="${w.sisi}" stroke-width=".35" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
     g += `<g class="${putar ? "kincir-putar" : ""}">${baling}</g>`;
     g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#202a32" stroke="#e6edf1" stroke-width="0.8"/>`;
     if (label) g += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="600" fill="#f2f2f2">${label}</text>`;
@@ -2695,7 +2718,13 @@ function sfTutupHelper(){
   const titikStatus = (cx, cy, m, label, r) => {
     const rad = r || 11;
     const bx = cx + rad * 0.7, by = cy + rad * 0.7;
-    return `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonKincir(cx, cy, rad, label, m.status === NORMAL)}${badgeStatus(bx, by, m.status, 6)}</g>`;
+    const kondisi = m.status === NORMAL ? "normal" : m.status === BENGKEL ? "bengkel" : "rusak";
+    const tag = m.status === NORMAL ? null
+      : m.status === BENGKEL ? { teks: "Di bengkel", bg: "#E98A38", ink: "#2b2b2b" }
+      : { teks: m.sendiri ? "Perbaikan" : "Rusak", bg: "#E24B4A", ink: "#ffffff" };
+    const lebar = tag ? Math.max(34, tag.teks.length * 4.6 + 8) : 0;
+    const label_tag = tag ? `<g><rect x="${cx - lebar / 2}" y="${cy + rad + 3}" width="${lebar}" height="11" rx="5.5" fill="${tag.bg}" stroke="#2b2b2b" stroke-width=".8"/><text x="${cx}" y="${cy + rad + 8.6}" text-anchor="middle" dominant-baseline="central" font-size="7" font-weight="700" fill="${tag.ink}">${tag.teks}</text></g>` : "";
+    return `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonKincir(cx, cy, rad, label, m.status === NORMAL, kondisi)}${badgeStatus(bx, by, m.status, 6)}${label_tag}</g>`;
   };
   const titikPompa = (cx, cy, m) => `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonPompa(cx, cy, 11)}${badgeStatus(cx + 8, cy + 8, m.status, 6)}</g>`;
   const kosongSvg = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5c5c5c" stroke-width="1" stroke-dasharray="3 3"/>`;
@@ -2768,9 +2797,9 @@ function sfTutupHelper(){
       const kode = bagian[0];
       const nm = bagian.slice(1).join(" – ");
       s += `<rect x="${x0}" y="${y0}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
-      s += lajurArus(x0, y0, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
-      s += `<text x="${x0 + 78}" y="${y0 + 22}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(kode)}</text>`;
-      if (nm) s += `<text x="${x0 + 78}" y="${y0 + 42}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8c8c8c">${esc(nm)}</text>`;
+      s += lajurArus(x0, y0, 156, 150, D.mesin.some(m => m.kolam === nama && m.status !== NORMAL));
+      if (nm) s += `<text x="${x0 + 78}" y="${y0 + 22}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(nm)}</text>`;
+      s += `<text x="${x0 + 78}" y="${y0 + 42}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#9aa6b2">${esc(kode)}</text>`;
       const kiri = x0 < 100;
       const xa = kiri ? x0 + 170 : x0 - 14, xb = kiri ? x0 + 108 : x0 + 48;
       s += `<line x1="${xa}" y1="${y0 + 75}" x2="${xb}" y2="${y0 + 75}" stroke="${WARNA_AUTOFEEDER}" stroke-width="4" stroke-linecap="round"/><circle cx="${xb}" cy="${y0 + 75}" r="5" fill="${WARNA_AUTOFEEDER}"/>`;
@@ -2794,7 +2823,9 @@ function sfTutupHelper(){
     const POSB = [[90,70],[276,70],[462,70],[90,270],[90,470]];
     const TIT6 = [[25,25],[125,25],[25,125],[125,125],[43,43],[102,105]];
     const TIT4 = [[25,25],[125,25],[25,125],[125,125]];
-    const cariKolam = i => D.kolam.find(k => k.startsWith("B" + (i + 1) + " "));
+    // Urutan posisi kotak di denah Blok B: kiri-atas, tengah-atas, kanan-atas, kiri-tengah, kiri-bawah
+    const KODE_B = ["B3", "B2", "B1", "B4", "B5"];
+    const cariKolam = i => D.kolam.find(k => k.startsWith(KODE_B[i] + " "));
 
     let s = `<svg viewBox="0 0 640 670" width="640" height="670" role="img" aria-label="Denah Blok B, gubuk kidul di barat B1, utara di atas">`;
     s += badgeStatus(16, 18, NORMAL, 7) + `<text x="28" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Normal</text>`;
@@ -2813,12 +2844,12 @@ function sfTutupHelper(){
 
     POSB.forEach(([x, y], i) => {
       const nama = cariKolam(i);
-      const kode = "B" + (i + 1);
+      const kode = KODE_B[i];
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
       s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
-      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
-      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
-      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
+      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status !== NORMAL));
+      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(nm)}</text>`;
+      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#9aa6b2">${kode}</text>`;
 
       const pts = i < 3 ? TIT6 : TIT4;
       const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
@@ -2844,7 +2875,11 @@ function sfTutupHelper(){
   // Denah Blok C: 4 kolam tersusun 2 x 2, gaya sama dengan Blok A dan B
   function gambarDenahC() {
     const POSC = [[20,50],[200,50],[20,250],[200,250]];
-    const cariKolam = i => D.kolam.find(k => k.startsWith("C" + (i + 1) + " "));
+    // Urutan posisi kotak di denah Blok C: kiri-atas, kanan-atas, kiri-bawah, kanan-bawah
+    const KODE_C = ["C1", "C3", "C2", "C4"];
+    // Nama kolam C3 dan C2 ditukar: kotak berkode C3 memakai nama C2, dan sebaliknya
+    const KODE_NAMA_C = ["C1", "C2", "C3", "C4"];
+    const cariKolam = i => D.kolam.find(k => k.startsWith(KODE_NAMA_C[i] + " "));
     let s = `<svg viewBox="0 0 460 520" width="460" height="520" role="img" aria-label="Denah Blok C, empat kolam">`;
     s += badgeStatus(16, 18, NORMAL, 7) + `<text x="28" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Normal</text>`;
     s += badgeStatus(104, 18, BENGKEL, 7) + `<text x="116" y="18" dominant-baseline="central" font-size="12" fill="#8c8c8c">Di bengkel</text>`;
@@ -2853,12 +2888,12 @@ function sfTutupHelper(){
     s += `<rect x="0" y="208" width="380" height="34" rx="4" fill="#1f1f1f"/><rect x="176" y="20" width="24" height="390" rx="4" fill="#1f1f1f"/>`;
     POSC.forEach(([x, y], i) => {
       const nama = cariKolam(i);
-      const kode = "C" + (i + 1);
+      const kode = KODE_C[i];
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
       s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
-      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
-      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
-      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
+      s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status !== NORMAL));
+      s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(nm)}</text>`;
+      s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#9aa6b2">${kode}</text>`;
     });
     const ptsC = [[25,25],[125,25],[25,125],[125,125]];
     POSC.forEach(([x, y], i) => {
@@ -2888,56 +2923,6 @@ function sfTutupHelper(){
     return s;
   }
 
-  function gambarDenahB() {
-    const PETAK = 100;
-    const POSB = [[90,70],[210,70],[330,70],[90,220],[90,370]];
-    const TIT6 = [[17,17],[83,17],[17,83],[83,83],[29,29],[68,70]];
-    const TIT4 = [[17,17],[83,17],[17,83],[83,83]];
-    const cariKolam = i => D.kolam.find(k => k.startsWith("B" + (i + 1) + " "));
-
-    let s = `<svg viewBox="0 0 440 520" width="100%" role="img" aria-label="Denah Blok B, gubuk kidul di barat B1, utara di atas">`;
-    // Legenda
-    s += `<circle cx="16" cy="18" r="7" fill="#97C459" stroke="#3B6D11" stroke-width="0.5"/><text x="28" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Normal</text>`;
-    s += `<circle cx="100" cy="18" r="7" fill="#FAC775" stroke="#854F0B" stroke-width="0.5"/><text x="112" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Di bengkel</text>`;
-    s += `<circle cx="206" cy="18" r="7" fill="#F09595" stroke="#A32D2D" stroke-width="0.5"/><text x="218" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Rusak</text>`;
-    s += `<circle cx="284" cy="18" r="7" fill="#f2f2f2" stroke="#8c8c8c" stroke-width="0.5"/><text x="296" y="18" dominant-baseline="central" font-size="11" fill="#8c8c8c">Bis</text>`;
-
-    // Utara di kiri atas
-    s += `<line x1="30" y1="62" x2="30" y2="38" stroke="#8c8c8c" stroke-width="1.5"/><polygon points="24,40 36,40 30,30" fill="#8c8c8c"/><text x="42" y="50" dominant-baseline="central" font-size="11" fill="#8c8c8c">Utara</text>`;
-
-    // Pematang
-    s += `<rect x="80" y="172" width="350" height="46" rx="6" fill="#1f1f1f"/><rect x="80" y="322" width="130" height="46" rx="6" fill="#1f1f1f"/>`;
-
-    // Gubuk Kidul di sisi barat B1
-    s += `<rect x="8" y="70" width="70" height="100" rx="10" fill="#202020" stroke="#303030" stroke-width="0.5"/>`;
-    s += `<text x="43" y="115" text-anchor="middle" font-size="12" fill="#f2f2f2">Gubuk</text><text x="43" y="131" text-anchor="middle" font-size="12" fill="#f2f2f2">Kidul</text>`;
-
-    POSB.forEach(([x, y], i) => {
-      const nama = cariKolam(i);
-      const kode = "B" + (i + 1);
-      const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
-      s += `<rect x="${x}" y="${y}" width="${PETAK}" height="${PETAK}" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
-      s += lajurArus(x, y, PETAK, PETAK, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
-      s += `<text x="${x + PETAK / 2}" y="${y - 14}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
-      s += `<text x="${x + PETAK / 2}" y="${y - 30}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
-
-      const pts = i < 3 ? TIT6 : TIT4;
-      const ms = nama ? D.mesin.filter(m => m.kolam === nama && m.asal === nama).sort((a, b) => a.id - b.id) : [];
-      pts.forEach((p, j) => {
-        const cx = x + p[0], cy = y + p[1];
-        if (ms[j]) s += (j < 4 ? semburan(cx, cy, ARAH_KINCIR[j], 66, ms[j].status === NORMAL) : "") + titikStatus(cx, cy, ms[j], j + 1, 8);
-        else s += kosongSvg(cx, cy, 8);
-      });
-    });
-
-    // Bis di pojok pertemuan pematang
-    s += `<circle cx="320" cy="195" r="12" fill="#f2f2f2"/><text x="320" y="195" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#111111">Bis</text>`;
-    s += `<circle cx="200" cy="345" r="12" fill="#f2f2f2"/><text x="200" y="345" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="700" fill="#111111">Bis</text>`;
-
-    s += `<text x="220" y="500" text-anchor="middle" font-size="11" fill="#5c5c5c">Autofeeder dan pompa Blok B belum diisi</text>`;
-    s += `</svg>`;
-    return s;
-  }
 
   // ===== KOLAM =====
   function renderKolam() {
@@ -2990,12 +2975,12 @@ function sfTutupHelper(){
         <button class="item" data-mesin="${m.id}">
           <span class="bar ${barKelas(m.status)}"></span>
           <div class="body"><div class="title">${esc(m.jenis)}${dipinjam(m) ? " · pinjaman" : ""}</div>
-            <div class="meta">${esc(m.detail)} · dicek ${selisih(now, m.cek) === 0 ? "hari ini" : selisih(now, m.cek) + " hari lalu"}</div></div>
+            <div class="meta">${esc(m.detail)}</div></div>
           ${badge(m.status)}
         </button>`).join("") || `<div class="empty">Belum ada alat di kolam ini.</div>`}
       ${keluar.length ? `<div class="sect"><span class="label">Dipinjam ke kolam lain</span><span class="muted">${keluar.length}</span></div>
         ${keluar.map(m => `<div class="item"><span class="bar acc"></span><div class="body"><div class="title">${esc(m.jenis)}</div><div class="meta">Sekarang di ${esc(m.kolam)}</div></div></div>`).join("")}` : ""}`;
-    $("kolam-foot").innerHTML = `<div class="row"><button class="btn" id="k-tambah-alat">+ Alat</button><button class="btn primary" id="k-cek">Tandai sudah dicek</button></div>`;
+    $("kolam-foot").innerHTML = `<div class="row"><button class="btn" id="k-tambah-alat">+ Alat</button></div>`;
   }
   $("s-kolam").addEventListener("click", e => {
     const blok = e.target.closest("[data-blok]");
@@ -3009,10 +2994,6 @@ function sfTutupHelper(){
     if (e.target.closest("#k-back")) { kolamPilih = null; renderKolam(); return; }
     if (e.target.closest("#k-tambah-kolam")) { openTambahKolam(); return; }
     if (e.target.closest("#k-tambah-alat")) { openTambahAlat(); return; }
-    if (e.target.closest("#k-cek")) {
-      D.mesin.filter(m => m.kolam === kolamPilih).forEach(m => m.cek = new Date());
-      simpan(); toast("Kolam ditandai sudah dicek"); renderKolam(); return;
-    }
     const k = e.target.closest("button[data-kolam]"); if (k) { kolamPilih = k.dataset.kolam; renderKolam(); return; }
     const m = e.target.closest("button[data-mesin]"); if (m) openMesin(Number(m.dataset.mesin));
   });
@@ -3030,47 +3011,98 @@ function sfTutupHelper(){
     const kiriman = m.bengkel ? bById(m.bengkel) : null;
     const tombol = [];
     if (m.status === NORMAL) tombol.push(`<button class="btn" data-act="rusak-buka" data-m="${m.id}">Catat kerusakan</button>`);
-    if (m.status === RUSAK) tombol.push(`<button class="btn" data-act="normal" data-m="${m.id}">Tandai normal</button>`);
+    if (m.status === RUSAK && !m.sendiri) tombol.push(`<button class="btn primary" data-act="penanganan-buka" data-m="${m.id}">Pilih penanganan</button>`);
+    if (m.status === RUSAK && !m.sendiri) tombol.push(`<button class="btn" data-act="normal" data-m="${m.id}">Tandai normal (salah catat)</button>`);
+    if ((m.status === RUSAK && m.sendiri) || m.status === BENGKEL) tombol.push(`<button class="btn primary" data-act="jadi" data-m="${m.id}">Sudah jadi</button>`);
     if (m.status === NORMAL && !dipinjam(m)) tombol.push(`<button class="btn" data-act="pinjam-buka" data-m="${m.id}">Pinjamkan ke kolam lain</button>`);
     if (dipinjam(m) && m.status !== BENGKEL) tombol.push(`<button class="btn primary" data-act="kembali" data-m="${m.id}">Kembalikan ke ${esc(m.asal)}</button>`);
-    openSheet(`
-      <div><div class="muted">${esc(m.kolam)}</div><div class="hs-title">${esc(m.jenis)}</div></div>
+    const pill = m.sendiri ? { kelas: "", teks: "Rusak · diperbaiki sendiri" } : m.status === BENGKEL ? { kelas: "work", teks: "Di bengkel" + (kiriman && kiriman.nama ? " · " + kiriman.nama : "") } : m.status === RUSAK ? { kelas: "", teks: "Rusak" } : { kelas: "ok", teks: "Normal" };
+    openSheet(`<div class="rep">
+      <div class="rep-head"><div class="rep-sub">${esc(m.kolam)}</div><div class="hs-title">${esc(m.jenis)}</div></div>
+      <span class="status-pill ${pill.kelas}">${esc(pill.teks)}</span>
       <div class="kv">
-        <div>Status</div><div>${esc(m.status)}${kiriman ? " · kiriman " + kiriman.id : ""}</div>
         <div>Kondisi</div><div>${esc(m.detail) || "-"}</div>
         <div>Asal</div><div>${esc(m.asal)}</div>
         <div>Sekarang</div><div>${esc(m.kolam)}</div>
-        <div>Terakhir dicek</div><div>${tglPendek(m.cek)}</div>
+        ${kiriman ? `<div>Kiriman</div><div>${kiriman.id}${kiriman.nama ? " · " + esc(kiriman.nama) : ""}</div>` : ""}
       </div>
       ${tombol.join("")}
-      <button class="btn" data-act="cek" data-m="${m.id}">Tandai sudah dicek</button>
-      ${m.log.length ? `<div class="log">${m.log.slice().reverse().map(x => `<div>${tglJam(x.w)} · ${esc(x.t)}</div>`).join("")}</div>` : ""}
-      <button class="btn ghost" data-act="tutup">Tutup</button>`);
+      ${m.log.length ? `<div class="rep-label">Riwayat kerusakan</div><div class="riwayat">${m.log.slice().reverse().map(x => `<div class="riwayat-item"><div><time>${tglJam(x.w)}</time>${esc(x.t)}</div></div>`).join("")}</div>` : ""}
+      <button class="btn ghost" data-act="tutup">Tutup</button>
+    </div>`);
   }
 
+  const KATEGORI_RUSAK = {
+    Kincir: { Dinamo: ["Gulung dinamo", "Kipas dinamo", "Laker dinamo", "Tutup body atas", "Tutup body bawah"], Gearbox: ["Roda gigi (gear)", "As input", "As output", "Laker / bearing gearbox", "Seal oli", "Rumah gearbox", "Baut pengikat", "Komponen internal lainnya"] },
+    Pompa: { Dinamo: ["Gulung dinamo", "Laker"], Pompa: ["Deck", "Sill", "Kipas", "Ganti tutup"] },
+    Autofeeder: { Komponen: ["Timer", "Dinamo timbangan", "Dinamo pelontar"] },
+    Umum: { Komponen: ["Bagian rusak lainnya"] }
+  };
+  const jenisKategori = m => m.jenis.startsWith("Kincir") ? "Kincir" : m.jenis.startsWith("Pompa") ? "Pompa" : m.jenis.startsWith("Autofeeder") ? "Autofeeder" : "Umum";
+  let rusakDraft = { kind: "", parts: [], kondisi: "" };
   function openRusakBuka(id) {
     const m = mById(id);
-    openSheet(`
-      <div><div class="hs-title">Catat kerusakan</div>
-      <div class="muted">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
-      <div class="field"><div class="label">Kondisi atau kerusakan</div>
-        <textarea id="in-kondisi" placeholder="contoh: dinamo macet saat jadwal pakan, bunyi kasar">${esc(m.detail)}</textarea></div>
+    const kat = KATEGORI_RUSAK[jenisKategori(m)];
+    const bagian = rusakDraft.kind && kat[rusakDraft.kind] ? kat[rusakDraft.kind] : [];
+    openSheet(`<div class="rep">
+      <div class="rep-head"><div class="hs-title">Catat kerusakan</div>
+      <div class="rep-sub">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
+      <div class="rep-label">Jenis kerusakan</div>
+      <div class="chips">${Object.keys(kat).map(k => `<button class="chip ${rusakDraft.kind === k ? "on" : ""}" data-act="rk-kind" data-m="${m.id}" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div>
+      <div class="rep-label">Bagian yang rusak</div>
+      <div class="chips">${bagian.length ? bagian.map(p => `<button class="chip ${rusakDraft.parts.includes(p) ? "on" : ""}" data-act="rk-part" data-m="${m.id}" data-v="${esc(p)}">${esc(p)}</button>`).join("") : `<span class="rep-sub">Pilih jenis kerusakan dulu</span>`}</div>
+      <div class="field"><div class="rep-label">Catatan (opsional)</div>
+        <textarea id="in-kondisi" placeholder="contoh: dinamo macet saat jadwal pakan, bunyi kasar">${esc(rusakDraft.kondisi)}</textarea></div>
       <button class="btn primary" data-act="rusak-go" data-m="${m.id}">Simpan kerusakan</button>
-      <button class="btn ghost" data-act="tutup">Batal</button>`);
+      <button class="btn ghost" data-act="tutup">Batal</button>
+    </div>`);
+  }
+  // Langkah 2: setelah kerusakan dicatat, pilih penanganan
+  function openPenanganan(id) {
+    const m = mById(id);
+    openSheet(`<div class="rep">
+      <div class="rep-head"><div class="hs-title">Pilih penanganan</div></div>
+      <div class="rep-card"><small>${esc(m.jenis)} · ${esc(m.kolam)}</small><strong>${esc(m.detail)}</strong></div>
+      <button class="btn primary" data-act="pen-antar-buka" data-m="${m.id}">Antar bengkel</button>
+      <button class="btn" data-act="pen-sendiri" data-m="${m.id}">Perbaiki sendiri</button>
+      <button class="btn ghost" data-act="tutup">Nanti saja</button>
+    </div>`);
+  }
+  function openAntarBengkel(id) {
+    const m = mById(id);
+    openSheet(`<div class="rep">
+      <div class="rep-head"><div class="hs-title">Antar ke bengkel</div>
+      <div class="rep-sub">${esc(m.jenis)} · ${esc(m.kolam)}</div></div>
+      <div class="field"><div class="rep-label">Nama bengkel</div>
+        <input type="text" id="in-bengkel" placeholder="contoh: Bengkel Motor Jaya"></div>
+      <button class="btn primary" data-act="pen-antar-go" data-m="${m.id}">Simpan dan kembali ke denah</button>
+      <button class="btn ghost" data-act="penanganan-buka" data-m="${m.id}">Kembali</button>
+    </div>`);
   }
 
   function openPinjam(id) {
     const m = mById(id);
     const lain = D.kolam.filter(k => adalahKolam(k) && k !== m.kolam);
-    openSheet(`
-      <div><div class="hs-title">Pinjamkan ${esc(m.jenis)}</div>
-      <div class="muted">Dari ${esc(m.kolam)}. Pinjaman searah, tanpa balasan.</div></div>
-      ${lain.length ? `<div class="chips">${lain.map(k => `<button class="chip" data-act="pinjam-go" data-m="${m.id}" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>` : `<div class="empty">Belum ada kolam lain.</div>`}
-      <button class="btn ghost" data-act="tutup">Batal</button>`);
+    const grup = BLOK.map(b => ({ b, daftar: lain.filter(k => blokDari(k) === b.kode) })).filter(g => g.daftar.length);
+    const tombolKolam = k => {
+      const kode = k.split(" ")[0];
+      const nama = k.includes(" – ") ? k.split(" – ").slice(1).join(" – ") : "";
+      return `<button class="pinjam-kolam" data-act="pinjam-go" data-m="${m.id}" data-k="${esc(k)}"><b>${esc(nama) || "Kolam"}</b><small>${esc(kode)}</small></button>`;
+    };
+    openSheet(`<div class="rep pinjam">
+      <div class="rep-head"><div class="hs-title">Pinjamkan ${esc(m.jenis)}</div>
+      <div class="rep-sub">Dari ${esc(m.kolam)}</div></div>
+      ${grup.length ? grup.map(g => `
+        <div class="blok-grup">
+          <div class="blok-head"><span>${esc(g.b.nama)}</span><span class="muted">${g.daftar.length} kolam</span></div>
+          <div class="pinjam-grid">${g.daftar.map(tombolKolam).join("")}</div>
+        </div>`).join("") : `<div class="empty">Belum ada kolam lain.</div>`}
+      <button class="btn ghost" data-act="tutup">Batal</button>
+    </div>`);
   }
 
   function openKirim() {
-    const rusak = D.mesin.filter(m => m.status === RUSAK);
+    const rusak = D.mesin.filter(m => m.status === RUSAK && !m.sendiri);
     if (!rusak.length) { toast("Tidak ada mesin rusak"); return; }
     openSheet(`
       <div><div class="hs-title">Kirim ke bengkel</div>
@@ -3177,23 +3209,57 @@ function sfTutupHelper(){
       if (!draftAlat.jenis) { toast("Pilih jenis alat"); return; }
       const kondisi = ($("in-kondisi").value || "").trim() || "-";
       const id = D.nextM++;
-      const m = { id, jenis: draftAlat.jenis, asal: kolamPilih, kolam: kolamPilih, status: draftAlat.status, bengkel: null, detail: kondisi, cek: new Date(), log: [{ w: new Date(), t: "Alat ditambahkan" }] };
+      const m = { id, jenis: draftAlat.jenis, asal: kolamPilih, kolam: kolamPilih, status: draftAlat.status, bengkel: null, detail: kondisi, log: [{ w: new Date(), t: "Alat ditambahkan" }] };
       D.mesin.push(m);
       D.riwayat.unshift({ w: new Date(), t: `${m.jenis} · ${kolamPilih} ditambahkan` });
       simpan(); closeSheet(); toast("Alat ditambahkan"); renderKolam(); return;
     }
 
-    if (act === "rusak-buka") { openRusakBuka(Number(t.dataset.m)); return; }
+    if (act === "rusak-buka") { rusakDraft = { kind: "", parts: [], kondisi: "" }; openRusakBuka(Number(t.dataset.m)); return; }
 
     const m = mById(Number(t.dataset.m));
+    if (act === "rk-kind" || act === "rk-part") {
+      rusakDraft.kondisi = $("in-kondisi").value;
+      if (act === "rk-kind") { rusakDraft.kind = t.dataset.v; rusakDraft.parts = []; }
+      else rusakDraft.parts = rusakDraft.parts.includes(t.dataset.v) ? rusakDraft.parts.filter(x => x !== t.dataset.v) : [...rusakDraft.parts, t.dataset.v];
+      openRusakBuka(m.id); return;
+    }
     if (act === "rusak-go") {
-      const kondisi = ($("in-kondisi").value || "").trim() || "-";
-      m.status = RUSAK; m.detail = kondisi;
-      catat(m, "Dicatat rusak: " + kondisi);
-      simpan(); toast("Kerusakan dicatat"); openMesin(m.id); refresh(); return;
+      if (!rusakDraft.kind || !rusakDraft.parts.length) { toast("Pilih jenis dan bagian yang rusak"); return; }
+      const kondisi = ($("in-kondisi").value || "").trim();
+      m.status = RUSAK; m.sendiri = false;
+      m.detail = rusakDraft.kind + ": " + rusakDraft.parts.join(", ") + (kondisi ? " · " + kondisi : "");
+      catat(m, "Dicatat rusak: " + m.detail);
+      rusakDraft = { kind: "", parts: [], kondisi: "" };
+      simpan(); refresh(); openPenanganan(m.id); return;
+    }
+    if (act === "penanganan-buka") { openPenanganan(m.id); return; }
+    if (act === "pen-antar-buka") { openAntarBengkel(m.id); return; }
+    if (act === "pen-antar-go") {
+      const nama = ($("in-bengkel").value || "").trim();
+      if (!nama) { toast("Nama bengkel wajib diisi"); return; }
+      const bid = D.nextB++;
+      D.batches.push({ id: bid, tgl: new Date(), mesin: [m.id], nama });
+      m.status = BENGKEL; m.bengkel = bid; m.sendiri = false;
+      catat(m, `Dikirim ke ${nama} (kiriman ${bid})`);
+      simpan(); closeSheet(); toast(`Dikirim ke ${nama}`); refresh(); return;
+    }
+    if (act === "pen-sendiri") {
+      m.sendiri = true;
+      catat(m, "Diperbaiki sendiri");
+      simpan(); closeSheet(); toast("Diperbaiki sendiri"); refresh(); return;
+    }
+    if (act === "jadi") {
+      if (m.bengkel) {
+        const b = bById(m.bengkel);
+        if (b) { b.mesin = b.mesin.filter(x => x !== m.id); if (!b.mesin.length) D.batches = D.batches.filter(x => x.id !== b.id); }
+        m.bengkel = null;
+      }
+      m.status = NORMAL; m.sendiri = false;
+      catat(m, "Sudah jadi, kembali normal");
+      simpan(); toast("Sudah jadi, kembali normal"); openMesin(m.id); refresh(); return;
     }
     if (act === "normal") { m.status = NORMAL; catat(m, "Ditandai normal"); simpan(); toast("Ditandai normal"); openMesin(m.id); refresh(); return; }
-    if (act === "cek") { m.cek = new Date(); simpan(); toast("Dicek"); openMesin(m.id); refresh(); return; }
     if (act === "pinjam-buka") { openPinjam(m.id); return; }
     if (act === "pinjam-go") { const ke = t.dataset.k; m.kolam = ke; catat(m, `Dipinjam ke ${ke}`); simpan(); toast("Pinjaman dicatat"); closeSheet(); refresh(); return; }
     if (act === "kembali") { const asal = m.asal; m.kolam = asal; catat(m, `Dikembalikan ke ${asal}`); simpan(); toast("Dikembalikan"); openMesin(m.id); refresh(); return; }
@@ -3202,7 +3268,7 @@ function sfTutupHelper(){
   // ===== BENGKEL =====
   function renderBengkel() {
     const aktif = D.batches.slice().reverse();
-    const rusak = D.mesin.filter(m => m.status === RUSAK);
+    const rusak = D.mesin.filter(m => m.status === RUSAK && !m.sendiri);
     $("jml-bengkel").textContent = `${aktif.reduce((n, b) => n + b.mesin.length, 0)} mesin`;
     $("jml-rusak").textContent = `${rusak.length} mesin`;
     $("daftar-bengkel").innerHTML = aktif.length ? aktif.map(b => `
@@ -3257,8 +3323,7 @@ function sfTutupHelper(){
     () => "Apakah kamu menemukan masalah hari ini?",
     () => `Cek mesin di bengkel: ${D.mesin.filter(m => m.status === BENGKEL).length} mesin masih di sana.`,
     () => "Jangan lupa selalu catat. Jadilah helper yang berpengalaman, bukan yang asal-asalan.",
-    () => "Saran: catat saat laporan lisan masih segar. Data yang langsung dicatat jauh lebih bisa dipercaya.",
-    () => "Saran: periksa dulu mesin yang paling lama tidak dicek. Dari situ masalah kecil biasanya ketahuan sebelum jadi besar."
+    () => "Saran: catat saat laporan lisan masih segar. Data yang langsung dicatat jauh lebih bisa dipercaya."
   ];
   let sapaanIdx = 0;
   function renderSapaanDots() {
