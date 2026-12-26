@@ -2682,9 +2682,9 @@ function sfTutupHelper(){
   };
   // Ikon denah: kincir tampak atas (8 baling-baling, as berisi nomor), pompa (motor + pipa), gubuk (atap pintu oranye)
   const ikonKincir = (cx, cy, r, label) => {
-    let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a3a3a" stroke="#f2f2f2" stroke-width="1"/>`;
-    for (let k = 0; k < 8; k++) g += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#f2f2f2" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
-    g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#2b2b2b" stroke="#f2f2f2" stroke-width="0.8"/>`;
+    let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#303c46" stroke="#e6edf1" stroke-width="1.4"/>`;
+    for (let k = 0; k < 8; k++) g += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#facc15" stroke="#ffe36e" stroke-width=".35" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#202a32" stroke="#e6edf1" stroke-width="0.8"/>`;
     if (label) g += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="600" fill="#f2f2f2">${label}</text>`;
     return g;
   };
@@ -2763,7 +2763,7 @@ function sfTutupHelper(){
       const bagian = nama.split(" – ");
       const kode = bagian[0];
       const nm = bagian.slice(1).join(" – ");
-      s += `<rect x="${x0}" y="${y0}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<rect x="${x0}" y="${y0}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
       s += lajurArus(x0, y0, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x0 + 78}" y="${y0 + 22}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${esc(kode)}</text>`;
       if (nm) s += `<text x="${x0 + 78}" y="${y0 + 42}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#8c8c8c">${esc(nm)}</text>`;
@@ -2811,7 +2811,7 @@ function sfTutupHelper(){
       const nama = cariKolam(i);
       const kode = "B" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
-      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
       s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
@@ -2851,7 +2851,7 @@ function sfTutupHelper(){
       const nama = cariKolam(i);
       const kode = "C" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
-      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<rect x="${x}" y="${y}" width="156" height="150" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
       s += lajurArus(x, y, 156, 150, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + 78}" y="${y + 18}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + 78}" y="${y + 34}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
@@ -2912,7 +2912,7 @@ function sfTutupHelper(){
       const nama = cariKolam(i);
       const kode = "B" + (i + 1);
       const nm = nama ? (nama.split(" – ")[1] || "(isi nama)") : "(isi nama)";
-      s += `<rect x="${x}" y="${y}" width="${PETAK}" height="${PETAK}" rx="10" fill="#181818" stroke="#303030" stroke-width="0.5"/>`;
+      s += `<rect x="${x}" y="${y}" width="${PETAK}" height="${PETAK}" rx="10" fill="#123747" stroke="#6a9aaa" stroke-width="1.6"/>`;
       s += lajurArus(x, y, PETAK, PETAK, D.mesin.some(m => m.kolam === nama && m.status === RUSAK));
       s += `<text x="${x + PETAK / 2}" y="${y - 14}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="600" fill="#f2f2f2">${kode}</text>`;
       s += `<text x="${x + PETAK / 2}" y="${y - 30}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="#8c8c8c">${esc(nm)}</text>`;
