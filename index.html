@@ -2065,6 +2065,9 @@ onAuthStateChanged(auth, async user => {
 #helper-root .bname span{ color: var(--accent); }
 #helper-root .bsub{ font-size: 10px; letter-spacing: .22em; color: var(--muted); font-weight: 600; margin-top: 2px; }
 #helper-root .avatar{ width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-2); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--accent); }
+#helper-root .hp-home{ display: none; width: 38px; height: 38px; flex: none; place-items: center; padding: 0; border-radius: 12px; background: #12171bf0; border: 1px solid var(--border-2); color: var(--accent); }
+body.helper-owner #helper-root .hp-home{ display: grid; }
+#helper-root .hp-home svg{ width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #helper-root .screen{ display: none; flex: 1; min-height: 0; flex-direction: column; padding: 16px 18px 10px; overflow: hidden; }
 #helper-root .screen.active{ display: flex; }
 #helper-root .page-title{ display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; gap: 10px; }
@@ -2376,7 +2379,7 @@ body.helper-owner #helper-root .hp-app{height:calc(100dvh - 42px);min-height:0}
       <div class="logo">SF</div>
       <div><div class="bname">SEMAR<span>farm</span></div><div class="bsub">HELPER ACCESS</div></div>
     </div>
-    <div class="avatar" id="who-av"></div>
+    <button class="hp-home" id="hp-home" onclick="sfTutupHelper()" aria-label="Kembali ke beranda SEMARfarm" title="Kembali ke beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20h-5.5v-5.5h-6V20H3.5z"/></svg></button>
   </header>
 
   <!-- BERANDA -->
@@ -3358,7 +3361,6 @@ function sfTutupHelper(){
 
   // ===== Identitas & sapaan =====
   $("who-nama").textContent = NAMA_HELPER;
-  $("who-av").textContent = inisial(NAMA_HELPER);
 
   const SAPAAN = [
     () => "Apakah kamu menemukan masalah hari ini?",
