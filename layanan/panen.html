@@ -421,6 +421,15 @@ body[data-screen="weigh"] .remind{display:none!important}
 .phead-brand .bname{font-weight:800;font-size:18px;letter-spacing:-.01em;color:var(--ink)}
 .phead-brand .bname span{color:#f08a24}
 .phead-brand .bsub{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* nav bawah: kaca + pil bergeser halus (selaras Sampling) */
+.bnav{background:rgba(18,23,27,.55);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.bnav-pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:99px;background:var(--orange-soft);opacity:0;pointer-events:none;z-index:0;transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.bnav button{z-index:1;transition:color .35s ease}
+.bnav button.on{background:transparent}
+.bnav button svg{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.bnav button.on svg{transform:translateY(-1px) scale(1.06)}
+@media (prefers-reduced-motion:reduce){.bnav-pill,.bnav button,.bnav button svg{transition:none!important}}
 </style></head>
 <body>
 <div class="splash" id="splash"><div class="splashinner"><div class="splashmark"><span></span></div><div class="splashbrand">SEMARFARM</div><div class="splashname">Timbang Panen</div><div class="splashbar"><i></i></div></div></div>
@@ -482,7 +491,7 @@ body[data-screen="weigh"] .remind{display:none!important}
 </div>
 
 <button class="remind" id="remind"><i></i><span id="remindText"></span></button>
-<nav class="bnav" id="bnav" aria-label="Navigasi panen">
+<nav class="bnav" id="bnav" aria-label="Navigasi panen"><span class="bnav-pill" aria-hidden="true"></span>
 <button data-nav="weigh" class="on"><svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M4 7 1.8 12.5a2.2 2.2 0 0 0 4.4 0z"/><path d="M20 7l-2.2 5.5a2.2 2.2 0 0 0 4.4 0z"/></svg>Timbang</button>
 <button data-nav="history"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2.5"/><path d="M9.5 4h5v2.5h-5z"/><path d="M9 11h6M9 14.5h4"/></svg>Riwayat</button>
 <button data-nav="home"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Beranda</button>
@@ -1103,4 +1112,16 @@ $("share").onclick=share;$("share2").onclick=share;
 
 init();
 })();</script>
+
+<script>
+/* pil aktif nav bawah bergeser halus */
+(function(){
+  const nav=document.getElementById('bnav'); const pill=nav&&nav.querySelector('.bnav-pill');
+  if(!nav||!pill) return;
+  function place(){ const a=nav.querySelector('button.on'); if(!a){ pill.style.opacity='0'; return; } pill.style.width=a.offsetWidth+'px'; pill.style.transform='translateX('+a.offsetLeft+'px)'; pill.style.opacity='1'; }
+  new MutationObserver(()=>requestAnimationFrame(place)).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',place);
+  requestAnimationFrame(place);
+})();
+</script>
 </body></html>

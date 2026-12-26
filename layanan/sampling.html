@@ -346,6 +346,15 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
 /* v6: judul SEMAR putih + farm oranye cerah */
 .brand-title{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#ffffff}
 .brand-farm{color:#ff9a2e}
+/* v10: bottom nav dengan animasi lembut */
+.bottom-nav{overflow:hidden;background:rgba(18,23,27,.55);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.bnav-pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;background:rgba(240,138,36,.16);opacity:0;pointer-events:none;z-index:0;transition:transform .5s cubic-bezier(.22,1,.36,1),width .5s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.bnav{position:relative;z-index:1;background:transparent!important;transition:color .35s ease,transform .25s ease}
+.bnav.active{background:transparent!important}
+.bnav svg{transition:transform .45s cubic-bezier(.22,1,.36,1),stroke .35s ease}
+.bnav.active svg{transform:translateY(-1px) scale(1.06)}
+.bnav span{transition:color .35s ease}
+@media (prefers-reduced-motion:reduce){.bnav-pill,.bnav,.bnav svg,.bnav span{transition:none!important}}
 </style>
 </head>
 <body>
@@ -450,10 +459,11 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
       </div>
     </div>
 
-    <details class="history-wrap history-disclosure"><summary class="history-summary"><span><b>RIWAYAT SAMPLING</b><small>Riwayat tersusun per blok, kolam, dan siklus</small></span><span class="disclosure-mark" aria-hidden="true">＋</span></summary><div id="samplingHistory"><div class="empty">Memuat riwayat…</div></div></details><div class="footer-note">SEMARfarm · Timbang Sampling Live · Terintegrasi SEMARfarm</div>
+    <details class="history-wrap history-disclosure"><summary class="history-summary"><span><b>RIWAYAT SAMPLING</b></span><span class="disclosure-mark" aria-hidden="true">＋</span></summary><div id="samplingHistory"><div class="empty">Memuat riwayat…</div></div></details>
   </main>
 </div>
 <nav class="bottom-nav" id="bottomNav" aria-label="Menu sampling">
+  <span class="bnav-pill" aria-hidden="true"></span>
   <button class="bnav" data-view="home" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>Beranda</span></button>
   <button class="bnav" data-view="timbang" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v3M5 7h14M7 7l-3 7h6l-3-7ZM17 7l-3 7h6l-3-7ZM9 20h6"/></svg><span>Timbang</span></button>
   <button class="bnav" data-view="riwayat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Riwayat</span></button>
@@ -613,6 +623,12 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
   }
   $('bottomNav').addEventListener('click',e=>{ const btn=e.target.closest('.bnav'); if(btn) setView(btn.dataset.view); });
   $('goHome').addEventListener('click',()=>{ if(window.SEMARFARM_SAMPLING_CONFIG?.goHome) window.SEMARFARM_SAMPLING_CONFIG.goHome(); });
+  /* pil aktif bergeser halus di bawah menu */
+  const navPill=document.querySelector('.bnav-pill');
+  function placePill(){ const a=document.querySelector('.bnav.active'); if(!a||!navPill) return; navPill.style.width=a.offsetWidth+'px'; navPill.style.transform='translateX('+a.offsetLeft+'px)'; navPill.style.opacity='1'; }
+  $('bottomNav').addEventListener('click',()=>requestAnimationFrame(placePill));
+  window.addEventListener('resize',placePill);
+  requestAnimationFrame(placePill);
   function modalOpen(){ setView('timbang'); }
   function modalClose(){ setView('home'); }
   const net = () => Math.max(0,number('gross')-number('tare'));
