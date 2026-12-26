@@ -355,6 +355,15 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
 .bnav.active svg{transform:translateY(-1px) scale(1.06)}
 .bnav span{transition:color .35s ease}
 @media (prefers-reduced-motion:reduce){.bnav-pill,.bnav,.bnav svg,.bnav span{transition:none!important}}
+/* popup sukses (sampling) */
+.pop-ok{position:fixed;inset:0;background:rgba(4,6,8,.6);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:120;padding:20px;animation:popFade .25s ease}
+.pop-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px 22px 20px;width:min(320px,100%);text-align:center;box-shadow:var(--shadow);animation:popIn .35s cubic-bezier(.22,1,.36,1)}
+.pop-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;background:#ff8c1a;color:#1a1208;display:grid;place-items:center;font-size:26px;font-weight:800}
+.pop-card b{display:block;font-size:17px;color:var(--ink)}
+.pop-card p{margin:6px 0 16px;color:var(--muted);font-size:13px;line-height:1.45}
+.pop-card button{width:100%;border:0;border-radius:14px;padding:12px;background:#ff8c1a;color:#1a1208;font-weight:800;font-size:14px;cursor:pointer}
+@keyframes popFade{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -530,6 +539,15 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
     const el=$('toast'); el.textContent=msg; el.classList.add('show');
     clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),2200);
   };
+  /* popup sukses: tampil di tengah dan menunggu ditutup */
+  const popOk = (judul, isi) => {
+    const o=document.createElement('div'); o.className='pop-ok';
+    o.innerHTML=`<div class="pop-card" role="dialog" aria-modal="true"><div class="pop-ico">✓</div><b>${judul}</b><p>${isi}</p><button type="button">Oke</button></div>`;
+    document.body.appendChild(o);
+    const tutup=()=>o.remove();
+    o.querySelector('button').onclick=tutup;
+    o.addEventListener('click',e=>{ if(e.target===o) tutup(); });
+  };
   let processBusy=false;
   const pad2=n=>String(n).padStart(2,'0');
   const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
@@ -672,7 +690,7 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
       if(batches.length===1){ toast('Sesi harus punya minimal 1 batch. Hapus sesinya dari Riwayat.'); return; }
       const prev=batches.slice(); batches.splice(Number(btn.dataset.remove),1);
       processBusy=true; processing(true,'Memperbarui sesi');
-      try{ await persistBatch(); toast('Batch dihapus'); }
+      try{ await persistBatch(); popOk('Batch dihapus','Batch timbangan sudah dihapus dari sesi ini.'); }
       catch(err){ batches=prev; toast(err?.message||'Gagal memperbarui sesi'); }
       finally{ processing(false); processBusy=false; renderBatches(); renderSummary(); refreshSessionState(); }
     }));
@@ -749,7 +767,7 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
       const rec=byId.get(btn.dataset.del); if(!rec)return;
       if(!confirm(`Hapus sesi sampling ${pondTitleOf(rec)} · ${rec.date||'tanpa tanggal'}${rec.time?' '+rec.time:''}? Data ini dihapus dari SEMARfarm.`))return;
       btn.disabled=true;
-      try{ await window.SEMARFARM_SAMPLING_CONFIG.deleteSession(rec.id); toast('Sesi sampling dihapus'); await renderHistory(); }
+      try{ await window.SEMARFARM_SAMPLING_CONFIG.deleteSession(rec.id); popOk('Sesi dihapus','Sesi sampling sudah dihapus dari SEMARfarm.'); await renderHistory(); }
       catch(err){ toast(err?.message||'Gagal menghapus sampling'); btn.disabled=false; }
     }));
   }
@@ -786,7 +804,7 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
       renderBatches();renderSummary();
       await persistBatch();
       $('gross').value='';$('tare').value='';$('count').value='';
-      refreshSessionState();toast('Hasil penimbangan tersimpan');
+      refreshSessionState();popOk('Penimbangan tersimpan','Hasil timbangan sudah masuk ke riwayat sampling.');
     }catch(err){
       batches=prev;renderBatches();renderSummary();refreshSessionState();toast(err?.message||'Gagal menyimpan, coba lagi');
     }finally{

@@ -836,6 +836,15 @@ function ubahRiwayat(b) {
       return true;
     });
 }
+/* popup sukses (panen) */
+function popOk(judul,isi){
+  const b=document.createElement("div"); b.className="dialogback show";
+  b.innerHTML=`<div class="dialog"><div class="check">✓</div><h2>${esc(judul)}</h2><p>${esc(isi)}</p><div class="btnrow"><button class="btn secondary" type="button">Oke</button></div></div>`;
+  document.body.appendChild(b);
+  const tutup=()=>b.remove();
+  b.querySelector("button").onclick=tutup;
+  b.addEventListener("click",e=>{if(e.target===b) tutup();});
+}
 function hapusRiwayat(e) {
   const ex=e.target.closest("[data-unduh]");if(ex){const rk=S.history.find(x=>x.transactionId===ex.dataset.tx);if(rk)exportFile(ex.dataset.unduh,rk);return;}
   const kr=e.target.closest("[data-koreksi]");if(kr){const rk=S.history.find(x=>x.transactionId===kr.dataset.koreksi);if(rk)koreksiBukaForm(rk);return;}
@@ -846,6 +855,7 @@ function hapusRiwayat(e) {
     try {
       await C().deleteHarvest(r);
       await segarkanRiwayat();
+      popOk("Panen dihapus","Data panen sudah dihapus dari riwayat dan total kolam.");
     } catch(err) {
       console.error("SEMARfarm Panen delete:",err);
       await segarkanRiwayat();
