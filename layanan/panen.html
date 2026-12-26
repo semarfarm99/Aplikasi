@@ -414,10 +414,18 @@ body[data-screen="weigh"] .remind{display:none!important}
 #history .hz-card>.hz-head{margin:0;padding:14px 16px 12px;border-bottom:1.5px dashed #3b4756;border-radius:18px 18px 0 0;background:radial-gradient(circle at 0 100%,var(--bg) 9px,transparent 9.5px),radial-gradient(circle at 100% 100%,var(--bg) 9px,transparent 9.5px),var(--card)}
 #history .hz-card>:not(.hz-head){padding-left:16px;padding-right:16px}
 #history .hz-card>:last-child{padding-bottom:16px}
+
+/* header brand: sama dengan header Helper di app utama */
+.phead-brand{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
+.phead-brand .logo{width:40px;height:40px;border-radius:12px;background:#f08a24;color:#171717;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.02em;box-shadow:0 7px 18px rgba(240,138,36,.18);flex:none}
+.phead-brand .bname{font-weight:800;font-size:18px;letter-spacing:-.01em;color:var(--ink)}
+.phead-brand .bname span{color:#f08a24}
+.phead-brand .bsub{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin-top:2px}
 </style></head>
 <body>
 <div class="splash" id="splash"><div class="splashinner"><div class="splashmark"><span></span></div><div class="splashbrand">SEMARFARM</div><div class="splashname">Timbang Panen</div><div class="splashbar"><i></i></div></div></div>
 <div class="app">
+<header class="phead-brand"><div class="logo">SF</div><div><div class="bname">SEMAR<span>farm</span></div><div class="bsub">TIMBANG PANEN</div></div></header>
 
 <section class="screen active" id="start">
 <div class="draftbox" id="draftBox"><small>TIMBANGAN BELUM DISIMPAN</small><b id="draftInfo"></b><div class="draftbtns"><button class="btn ghost" id="discardDraft">Buang</button><button class="btn accent" id="resumeDraft">Lanjutkan</button></div></div>
@@ -461,8 +469,8 @@ body[data-screen="weigh"] .remind{display:none!important}
 
 <section class="screen" id="history">
 <button class="back" id="backHistory">← Kembali ke awal</button>
-<div class="kicker">Catatan hasil per siklus</div><h1 class="title">Riwayat Hasil Panen</h1>
-<p class="desc">Parsial 1, 2, 3, dan Panen Akhir tergabung berdasarkan blok dan kolam.</p>
+<h1 class="title">Riwayat Hasil Panen</h1>
+
 <div id="historySummary" class="hsum"></div><div id="historyList" class="history-list"><div class="empty">Belum ada riwayat panen dari SEMARfarm.</div></div>
 </section>
 
