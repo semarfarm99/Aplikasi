@@ -2681,9 +2681,11 @@ function sfTutupHelper(){
     return `<circle cx="${cx}" cy="${cy}" r="${rb}" fill="${b.bg}" stroke="#2b2b2b" stroke-width="1"/>${b.ikon(cx, cy)}`;
   };
   // Ikon denah: kincir tampak atas (8 baling-baling, as berisi nomor), pompa (motor + pipa), gubuk (atap pintu oranye)
-  const ikonKincir = (cx, cy, r, label) => {
+  const ikonKincir = (cx, cy, r, label, putar = false) => {
     let g = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#303c46" stroke="#e6edf1" stroke-width="1.4"/>`;
-    for (let k = 0; k < 8; k++) g += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#facc15" stroke="#ffe36e" stroke-width=".35" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
+    let baling = "";
+    for (let k = 0; k < 8; k++) baling += `<rect x="${cx - 1.4}" y="${cy - r + 1.5}" width="2.8" height="${r * 0.5}" rx="1" fill="#facc15" stroke="#ffe36e" stroke-width=".35" transform="rotate(${k * 45} ${cx} ${cy})"/>`;
+    g += `<g class="${putar ? "kincir-putar" : ""}">${baling}</g>`;
     g += `<circle cx="${cx}" cy="${cy}" r="${r * 0.42}" fill="#202a32" stroke="#e6edf1" stroke-width="0.8"/>`;
     if (label) g += `<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="600" fill="#f2f2f2">${label}</text>`;
     return g;
@@ -2693,7 +2695,7 @@ function sfTutupHelper(){
   const titikStatus = (cx, cy, m, label, r) => {
     const rad = r || 11;
     const bx = cx + rad * 0.7, by = cy + rad * 0.7;
-    return `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonKincir(cx, cy, rad, label)}${badgeStatus(bx, by, m.status, 6)}</g>`;
+    return `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonKincir(cx, cy, rad, label, m.status === NORMAL)}${badgeStatus(bx, by, m.status, 6)}</g>`;
   };
   const titikPompa = (cx, cy, m) => `<g class="dot" data-dot="${m.id}" style="cursor:pointer">${ikonPompa(cx, cy, 11)}${badgeStatus(cx + 8, cy + 8, m.status, 6)}</g>`;
   const kosongSvg = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5c5c5c" stroke-width="1" stroke-dasharray="3 3"/>`;
@@ -2706,6 +2708,8 @@ function sfTutupHelper(){
     .arus-kolam.arus-lemah .arus-lajur{opacity:calc(var(--o,.5) * .45)}
     @keyframes arus-jalan{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
     .semburan-zona{fill:#9bdced;opacity:.07}
+    .kincir-putar{transform-box:fill-box;transform-origin:center;animation:kincir-spin 8s linear infinite}
+    @keyframes kincir-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     .semburan-garis{fill:none;stroke:#d4f6fc;stroke-linecap:round;animation-name:arus-jalan;animation-timing-function:linear;animation-iteration-count:infinite}
   </style>`);
   let arusSeq = 0;
