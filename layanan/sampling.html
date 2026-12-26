@@ -376,6 +376,16 @@ details:not([open])>summary .chev{transform:rotate(-90deg)}
 .bnav.active svg{transform:none;animation:navSelect .34s var(--motion-spring) both}
 .toast.show{animation:toastMorph .42s var(--motion-spring) both}
 @media (prefers-reduced-motion:reduce){.bottom-nav,.bnav.active svg,.toast.show,.pop-ok,.pop-card{animation:none!important}}
+
+/* konsep baru: charcoal, kartu membulat, oranye sebagai aksen aktif */
+:root{--bg:#0b0c0e;--surface:#1c1c1e;--surface-2:#2c2c2e;--line:#2c2c2e;--muted:#8e8e93;--ink:#f2f2f4;--silver:#3a3a3c;--silver-light:#2c2c2e}
+body{background:radial-gradient(120% 40% at 50% -10%,#232326 0%,#0b0c0e 60%) #0b0c0e}
+.history-card{border-radius:26px}
+.bottom-nav{background:#2c2c2e!important;border-color:#3a3a3c!important;box-shadow:0 14px 30px rgba(0,0,0,.5)!important}
+.bnav-pill{background:#ff8c1a!important}
+.bnav.active{color:#171717!important}
+.bnav.active svg{stroke:#171717!important}
+.bnav span{color:inherit}
 </style>
 </head>
 <body>
