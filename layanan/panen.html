@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a0c"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><title>SEMARfarm · Timbang Panen Live</title>
+<style>
+/* ===== SEMARfarm · Timbang Panen Live — satu stylesheet, charcoal + aksen oranye ===== */
+:root{--font-heading:"Manrope",system-ui,-apple-system,sans-serif;--font-body:"Inter",system-ui,-apple-system,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+--bg:#f4f4f5;--card:#fff;--ink:#1d2126;--muted:#7a808a;--line:#e8e9ec;--field:#f6f6f7;--char:#20232a;--orange:#f28b45;--orange-ink:#bf5d12;--orange-soft:#fff3ea;--red:#b4493d;--redbg:#fbeeec;--shadow:0 10px 30px #1d212609;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:500 14px/1.5 var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.5;cursor:not-allowed}
+.app{max-width:560px;margin:auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.screen{display:none}.screen.active{display:block;animation:fade .26s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* teks */
+.kicker{font:800 10px/1 var(--font-heading);letter-spacing:.16em;color:var(--orange-ink);text-transform:uppercase;margin:6px 0 10px}
+.title{font:800 clamp(26px,7vw,32px)/1.1 var(--font-heading);letter-spacing:-.04em;margin:0 0 8px}
+.desc{color:var(--muted);font-size:13px;margin:0 0 14px}
+.hint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
+.count,.badge{font-size:10.5px;font-weight:800;letter-spacing:.03em;border-radius:99px;padding:5px 10px;background:#eeeef0;color:#5b616a;white-space:nowrap}
+.badge{background:var(--orange-soft);color:var(--orange-ink)}
+
+/* panel & form */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin:10px 0}
+.panelhead{font:800 14px var(--font-heading);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.formstack{display:grid;gap:12px}.compact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.field input,.field select{width:100%;min-height:48px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:12px 14px;outline:none;font-weight:600;transition:border-color .16s,box-shadow .16s}
+.field input:focus,.field select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f28b4524;background:#fff}
+.field select:invalid{color:#8b919a}
+.field input[inputmode]{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.readonly{background:#efeff1!important;color:#6a7079!important}
+
+/* tombol */
+.btn{border:0;border-radius:14px;min-height:50px;padding:10px 16px;font-weight:800;letter-spacing:.01em;transition:transform .15s var(--ease),background-color .16s,opacity .16s}
+.btn:active,.scale:active{transform:scale(.985)}
+.primary{background:var(--char);color:#fff}
+.secondary{background:var(--field);color:#3a4048;border:1px solid var(--line)}
+.success{background:var(--char);color:#fff}
+.accent{background:var(--orange);color:#1d1308}
+.ghost{background:#fff;color:#5b616a;border:1px solid var(--line)}
+.full{width:100%}.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.back{border:0;background:transparent;color:#5b616a;font-weight:700;padding:6px 0 12px}
+.start-actions{margin-top:10px}
+.connection-note{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:11px;padding:8px 3px}
+.connection-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--orange);margin-top:5px}
+.notice,.warning{display:none;border-radius:13px;padding:11px 13px;margin-top:12px;font-size:13px;font-weight:700}
+.notice.show{display:block;background:var(--orange-soft);color:var(--orange-ink)}
+.warning.show{display:block;background:var(--redbg);color:var(--red)}
+.empty{padding:22px 10px;border:1px dashed #dcdde1;border-radius:15px;text-align:center;color:var(--muted);background:#fafafb;font-size:13px}
+
+/* draft timbangan */
+.draftbox{display:none;background:var(--orange-soft);border:1px solid #f7d2b5;border-radius:18px;padding:14px;margin:0 0 12px}.draftbox.show{display:block}
+.draftbox small{display:block;font:800 10px/1.2 var(--font-heading);letter-spacing:.14em;color:var(--orange-ink)}
+.draftbox b{display:block;font:700 14px/1.4 var(--font-heading);margin:5px 0 12px}
+.draftbtns{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}.draftbtns .btn{min-height:44px}
+
+/* ===== halaman timbang ===== */
+#weigh{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.wtop{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.iconback{flex:none;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:#fff;color:#3a4048;display:grid;place-items:center;padding:0}
+.iconback svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wctx{min-width:0}.wctx small{display:block;font:800 10px/1.2 var(--font-heading);letter-spacing:.14em;color:var(--orange-ink);text-transform:uppercase}
+.wctx b{display:block;font:800 15px/1.3 var(--font-heading);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.hero{background:var(--char);color:#fff;border-radius:22px;padding:16px 18px 8px}
+.hero>small{display:block;font:800 10px/1 var(--font-heading);letter-spacing:.16em;color:var(--orange)}
+.herototal{display:block;font:700 clamp(36px,11.5vw,48px)/1.05 var(--font-mono);letter-spacing:-.05em;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.herostats{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.herostats div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0;border-top:1px solid #ffffff17}
+.herostats small{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:#9aa1aa}
+.herostats b{font:600 13px var(--font-mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+
+.weighpanel{padding:14px}
+.typechoice{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);padding:4px;border:1px solid var(--line);border-radius:15px}
+.typechoice button{border:0;border-radius:11px;background:transparent;color:#7a808a;font-weight:800;letter-spacing:.06em;min-height:44px;transition:background-color .16s,color .16s}
+.typechoice button.active{background:var(--char);color:#fff}
+.weightfield{position:relative;margin:12px 0}
+.weightfield input{width:100%;min-height:76px;border:1px solid var(--line);background:var(--field);border-radius:18px;text-align:center;font:700 36px var(--font-mono);letter-spacing:-.05em;color:var(--ink);padding:10px 56px 10px 20px;outline:none;font-variant-numeric:tabular-nums;transition:border-color .16s,box-shadow .16s}
+.weightfield input::placeholder{color:#c2c5cb}
+.weightfield input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f28b4524;background:#fff}
+.weightfield span{position:absolute;right:20px;top:50%;transform:translateY(-50%);font:700 14px var(--font-body);color:var(--muted);pointer-events:none}
+.scale{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:68px;border:0;border-radius:22px;background:linear-gradient(180deg,#f59a5b,#f08239);color:#1d1308;display:flex;align-items:center;gap:12px;padding:10px 12px;box-shadow:0 12px 26px #f28b4538,inset 0 1px 0 #ffffff59;transition:transform .15s var(--ease),box-shadow .2s}
+.scale:disabled{opacity:1;cursor:progress}
+.scale .fill{position:absolute;inset:0 auto 0 0;width:0;background:#1d130826;z-index:-1}
+.scale .chip{flex:none;width:46px;height:46px;border-radius:16px;background:#1d130820;display:grid;place-items:center}
+.scale .chip svg{width:26px;height:26px}
+.scale #weighText{flex:1;text-align:center;padding-right:46px;font:800 16px var(--font-heading);letter-spacing:.18em}
+.scale.busy{box-shadow:0 6px 16px #f28b4530,inset 0 1px 0 #ffffff40}
+.scale.busy .chip svg{animation:busy .6s ease-in-out infinite alternate}
+@keyframes busy{to{opacity:.35;transform:scale(.88)}}
+.progressrow{display:flex;justify-content:space-between;align-items:baseline;margin:12px 4px 0;font-size:12px}
+.process{font-weight:700;color:#3a4048}.progressrow strong{font:600 12px var(--font-mono);color:var(--muted)}
+.baskethead{display:flex;justify-content:space-between;align-items:center;font:800 14px var(--font-heading);margin-bottom:12px}
+.basketlist{display:flex;flex-direction:column-reverse;gap:8px}
+.basketrow{display:grid;grid-template-columns:36px 1fr auto 34px;gap:10px;align-items:center;background:var(--field);border-radius:14px;padding:9px 10px}
+.number{width:34px;height:34px;border-radius:11px;background:#e9eaed;color:#3a4048;display:grid;place-items:center;font:700 13px var(--font-mono)}
+.basketrow.bs .number{background:var(--orange-soft);color:var(--orange-ink)}
+.kind{font-size:10px;letter-spacing:.1em;color:var(--muted);font-weight:800;text-transform:uppercase}
+.basketrow .hint{margin:1px 0 0;text-align:left}
+.kg{font:700 16px var(--font-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.del{height:34px;width:34px;border:0;background:transparent;color:#a3a7ae;border-radius:10px;font-size:22px;line-height:1}.del:active{background:var(--redbg);color:var(--red)}
+
+details.pricebox{padding:0}
+.pricebox summary{list-style:none;display:flex;align-items:center;gap:10px;padding:15px 16px;font:800 14px var(--font-heading);cursor:pointer}
+.pricebox summary::-webkit-details-marker{display:none}
+.pricebox summary .mini{margin-left:auto;font:600 12px var(--font-mono);color:var(--muted)}
+.pricebox summary::after{content:"";width:8px;height:8px;border-right:2px solid #9aa0a8;border-bottom:2px solid #9aa0a8;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease);flex:none}
+.pricebox[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.pricebox .inner{padding:0 16px 16px}
+.moneyline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:11px 0;color:var(--muted);font-size:13px}
+.moneyline strong{font:600 13px var(--font-mono);color:var(--ink);text-align:right}
+.moneyline.grand{border:0;font-weight:800;color:var(--ink);font-size:15px}.moneyline.grand strong{font-size:18px;letter-spacing:-.03em;color:var(--orange-ink)}
+.pricebox .moneyline:first-of-type{margin-top:12px}
+
+.dock{display:none;position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:560px;z-index:5;background:var(--char);color:#fff;border-radius:22px 22px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #1d212622}
+#weigh.active .dock{display:block}
+.dock .warning{margin:0 0 10px;font-size:12px}
+.dockrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dockinfo{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 2px}
+.dockinfo small{font:800 9.5px/1.2 var(--font-heading);letter-spacing:.14em;color:#9aa1aa}
+.dockinfo b{font:700 18px var(--font-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.dock .btn{min-height:48px;padding:8px 12px;font-size:14px;white-space:nowrap}
+.dock .outline{background:transparent;color:#fff;border:1px solid #ffffff33}
+.dock .solid{background:#fff;color:var(--char)}
+
+/* ===== riwayat ===== */
+.block-sep{grid-column:1/-1;font:800 12px var(--font-heading);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--char)}
+.history-list{display:grid;gap:12px}
+.history-group{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+.history-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
+.history-title{font:800 18px var(--font-heading);letter-spacing:-.02em}
+.history-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.history-step{border-top:1px solid var(--line);padding:12px 0}.history-step:first-of-type{border-top:0}
+.history-step-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.history-metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.history-metric{background:var(--field);border-radius:11px;padding:8px 9px}
+.history-metric small{display:block;color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.04em}
+.history-metric b{font:600 13px var(--font-mono);display:block;margin-top:2px;letter-spacing:-.03em}
+.history-total{background:var(--char);color:#fff;border-radius:14px;padding:11px;margin-top:8px}
+.history-total .history-sub{color:#9aa1aa;font-weight:800;letter-spacing:.08em}
+.history-total .history-metric{background:#ffffff12}.history-total .history-metric small{color:#9aa1aa}
+.history-detail{font-size:11px;color:var(--muted);margin-top:5px}
+
+/* ===== dialog & nota ===== */
+.dialogback{position:fixed;inset:0;background:#1d212666;backdrop-filter:blur(4px);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}.dialogback.show{display:flex}
+.dialog{width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;padding:20px;box-shadow:0 25px 80px #1d212630;animation:fade .2s ease both}
+.dialog h2{font:800 21px var(--font-heading);letter-spacing:-.03em;margin:0 0 6px}.dialog p{margin:0 0 14px;color:var(--muted)}
+.check{width:50px;height:50px;border-radius:50%;background:var(--orange-soft);color:var(--orange-ink);display:grid;place-items:center;font-size:26px;font-weight:800;margin-bottom:12px}
+.note{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px}
+.note h2{text-align:center;margin:0;font:800 21px var(--font-heading);letter-spacing:-.02em}
+.notesub{text-align:center;color:var(--muted);font-size:12px;margin:5px 0 14px}
+.note hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+.notegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px}.notegrid b{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.note h3{font-size:12px;letter-spacing:.06em;margin:15px 0 7px}
+.note table{width:100%;border-collapse:collapse;font-size:12px}.note td,.note th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.note td:last-child,.note th:last-child{text-align:right}
+.notetotal{text-align:right;font-size:18px;font-weight:900;margin-top:13px}
+.foot{text-align:center;color:#9aa0a8;font-size:10px;margin-top:16px}
+.exportgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}.exportgrid button{min-height:42px;padding:7px 3px;font-size:11px}
+
+/* ===== splash ===== */
+.splash{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;transition:opacity .4s,visibility .4s}.splash.hide{opacity:0;visibility:hidden}
+.splashinner{width:min(100%,320px);animation:rise .6s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.netlogo{width:112px;height:112px;margin:0 auto 22px;border-radius:34px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--orange)}
+.netlogo svg{width:64px;height:64px}
+.splashbrand{font:800 11px var(--font-heading);letter-spacing:.26em;color:var(--muted)}
+.splashname{font:800 22px var(--font-heading);letter-spacing:-.02em;margin-top:8px}
+.splashline{width:36px;height:3px;background:var(--orange);border-radius:9px;margin:16px auto}
+.splashsub{font-size:12px;color:var(--muted)}
+
+@media(max-width:380px){.btnrow{grid-template-columns:1fr}.exportgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.btnrow.stack{grid-template-columns:1fr}.exportgrid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.app,.dock,.dialogback:not(.show){display:none!important}#noteDialog{display:block!important;position:static;background:#fff;padding:0}.dialog{max-height:none;box-shadow:none;border:0;padding:0}.dialog>*:not(#notePrint){display:none!important}.note{border:0;padding:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Redesign: soft dark, selaras dengan app utama ===== */
+:root{color-scheme:dark;--bg:#080a0c;--card:#12171b;--ink:#f4f6f7;--soft:#c3cad0;--muted:#98a1a9;--line:#ffffff12;--field:#1a2025;--char:#1a2025;--orange-ink:#ffb078;--orange-soft:#f28b4520;--red:#ff9a8f;--redbg:#b4493d26;--shadow:none}
+body{background:radial-gradient(80% 45% at 10% -8%,#f28b4514,transparent 60%),var(--bg);background-attachment:fixed}
+.panel,.history-group{border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:none}
+.title{font-weight:700}.kicker{color:var(--orange)}
+.badge{background:var(--orange-soft);color:var(--orange-ink)}.count{background:#ffffff0d;color:var(--soft)}
+.field input,.field select{background:var(--field);border:1px solid var(--line);border-radius:15px;color:var(--ink)}
+.field input:focus,.field select:focus,.weightfield input:focus{background:#1f262c;border-color:#f28b4590;box-shadow:0 0 0 3px #f28b4518}
+.field select:invalid{color:#7d868e}.field input::placeholder{color:#5d666e}.weightfield input::placeholder{color:#4c545b}
+.readonly{background:#161b1f!important;color:#7d868e!important}
+.btn{border-radius:15px;font-weight:700}
+.primary,.success,.accent{background:var(--orange);color:#1d1308}
+.secondary{background:var(--field);color:var(--soft);border:1px solid var(--line)}
+.ghost{background:transparent;color:var(--soft);border:1px solid var(--line)}
+.back{color:var(--muted)}
+.empty{background:#ffffff06;border:1px dashed #ffffff1f;color:var(--muted)}
+.draftbox{background:var(--orange-soft);border-color:#f28b4538}
+.iconback{background:var(--field);border-color:var(--line);color:var(--soft)}
+.hero{background:linear-gradient(150deg,#1c2227,#14191d);border:1px solid var(--line);border-radius:24px}
+.hero>small{color:var(--orange)}.herostats div{border-top-color:#ffffff12}
+.typechoice{background:#0e1215;border-color:var(--line)}
+.typechoice button{color:var(--muted)}
+.typechoice button.active{background:#f28b4526;color:var(--orange-ink)}
+.weightfield input{background:var(--field);border-color:var(--line);color:var(--ink);border-radius:20px}
+.scale{background:linear-gradient(180deg,#f59a5b,#ee8340);box-shadow:0 10px 26px #f28b4526,inset 0 1px 0 #ffffff40}
+.process{color:var(--soft)}
+.basketrow{background:var(--field);border:1px solid #ffffff08}
+.number{background:#ffffff10;color:var(--soft)}.basketrow.bs .number{background:var(--orange-soft);color:var(--orange-ink)}
+.del{color:#6f7880}
+.pricebox summary::after{border-color:#6f7880}
+.moneyline strong{color:var(--ink)}
+.dock{background:#12171bf2;backdrop-filter:blur(16px);border:1px solid var(--line);border-bottom:0;box-shadow:0 -12px 34px #0006}
+.dock .outline{border-color:#ffffff24}.dock .btn:disabled{opacity:.35;pointer-events:none}.dock .solid{background:var(--orange);color:#1d1308}
+.dockinfo small{color:var(--muted)}
+.history-total{background:var(--field);border:1px solid var(--line)}
+.history-total .history-metric{background:#ffffff0a}
+.dialogback{background:#04060899}
+.dialog{background:#151a1e;border:1px solid var(--line);color:var(--ink);border-radius:26px;box-shadow:0 25px 80px #000a}
+.note{--ink:#1d2126;--muted:#7a808a;--line:#e8e9ec;background:#fff;color:#1d2126}
+.netlogo{background:var(--card);border-color:var(--line)}
+.splash{background:var(--bg)}
+.splashline{background:var(--orange)}
+.notice.show{background:var(--orange-soft);color:var(--orange-ink)}
+@media print{body{background:#fff}}
+
+/* ===== Redesign total v2: tata letak baru, tenang & modern ===== */
+.app{padding-top:6px}
+.kicker{display:inline-flex;align-items:center;gap:8px;margin:10px 0 12px;font-size:10px;letter-spacing:.2em;color:var(--orange)}
+.kicker:before{content:"";width:18px;height:2px;border-radius:2px;background:var(--orange)}
+.title{font-size:clamp(28px,8vw,34px);font-weight:700;letter-spacing:-.045em;line-height:1.08;margin-bottom:8px}
+.desc{font-size:13.5px;line-height:1.55;max-width:34ch}
+#start .panel{padding:18px;border-radius:26px;background:linear-gradient(180deg,#151b20,#11161a)}
+.panelhead{font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--soft);padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.badge{font-weight:700;font-size:10px}
+.formstack{grid-template-columns:1fr 1fr;gap:14px 10px}
+.formstack .field:nth-child(1),.formstack .field:nth-child(2),.formstack .field:nth-child(5){grid-column:1/-1}
+.field label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.field label span{text-transform:none;letter-spacing:0}
+.field input,.field select{min-height:50px;border-radius:16px;background:#0e1215;font-weight:500}
+.field input[type=date]{font-family:var(--font-body)}
+#continueBtn{min-height:54px;border-radius:18px;font-weight:700;box-shadow:0 10px 24px #f28b4526}
+#openHistory{background:transparent;border-color:var(--line);color:var(--muted);font-weight:600;display:flex;justify-content:center;align-items:center;gap:8px}
+.connection-note{padding:12px 6px}
+
+/* halaman timbang */
+.wtop{margin-bottom:14px}
+.wctx small{color:var(--muted);letter-spacing:.18em}
+.wctx b{font-weight:700;font-size:16px}
+.hero{padding:22px 16px 16px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#f28b4516,transparent 62%),#12171b;border-radius:28px}
+.hero>small{letter-spacing:.22em;color:var(--muted)}
+.herototal{margin:10px 0 18px;font-size:clamp(40px,13vw,56px);font-weight:600;letter-spacing:-.06em}
+.herostats{grid-template-columns:repeat(4,1fr);gap:6px;column-gap:6px;text-align:left}
+.herostats div{flex-direction:column;align-items:flex-start;gap:4px;border:0;background:#ffffff08;border-radius:14px;padding:9px 8px}
+.herostats small{font-size:8.5px;letter-spacing:.08em;color:var(--muted)}
+.herostats b{font-size:11.5px;letter-spacing:-.04em;white-space:nowrap}
+.weighpanel{padding:14px;border-radius:28px}
+.typechoice{border-radius:99px;padding:4px;background:#0c1013}
+.typechoice button{border-radius:99px;font-size:11.5px;letter-spacing:.12em;min-height:42px}
+.typechoice button.active{background:var(--orange);color:#1d1308}
+.weightfield{margin:16px 0}
+.weightfield input{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:88px;font-size:56px;font-weight:600;padding:6px 60px 6px 60px;color:var(--ink);box-shadow:none!important}
+.weightfield input:focus{background:transparent;border-bottom-color:var(--orange)}
+.weightfield span{right:8px;font-size:16px;font-weight:600}
+.scale{min-height:64px;border-radius:99px;padding:8px 10px;gap:10px}
+.scale .chip{width:46px;height:46px;border-radius:50%}
+.scale #weighText{font-size:15px;letter-spacing:.24em}
+.progressrow{margin-top:14px}
+.baskethead{font-size:13px;letter-spacing:.02em;color:var(--soft)}
+.basketlist{gap:6px}
+.basketrow{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 2px}
+.basketrow:last-child{border-bottom:0}
+.number{border-radius:50%}
+.kg{font-size:17px}
+details.pricebox{border-radius:24px}
+.dock{border-radius:26px 26px 0 0;padding-top:14px}
+.dock .btn{border-radius:99px}
+.history-group{border-radius:24px}
+.history-title{font-weight:700}
+.dialog{border-radius:28px}
+
+/* bottom navbar */
+.app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.bnav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));margin:auto;width:min(calc(100% - 28px),420px);z-index:6;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:#12171bf0;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:99px;box-shadow:0 12px 30px #0007}
+.bnav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border-radius:99px;font:700 10px var(--font-body);letter-spacing:.04em;transition:background-color .16s,color .16s}
+.bnav svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{background:var(--orange-soft);color:var(--orange-ink)}
+body[data-screen="weigh"] .bnav{display:none}
+body[data-screen="weigh"] .app{padding-bottom:28px}
+@media print{.bnav{display:none!important}}
+
+/* ===== Tablet (iPad) ===== */
+@media(min-width:760px){
+ body{font-size:15px}
+ .app{max-width:1040px;padding:22px 28px calc(110px + env(safe-area-inset-bottom))}
+ .title{font-size:40px}.desc{font-size:15px;max-width:48ch}
+ #start{max-width:680px;margin:0 auto}
+ #start .panel{padding:26px}
+ .field input,.field select{min-height:56px;font-size:15px}
+ .formstack{gap:18px 14px}
+ .btn{min-height:56px;font-size:15px}
+ #continueBtn{min-height:60px;font-size:16px}
+ /* halaman timbang: dua kolom */
+ #weigh{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;row-gap:16px;align-items:start;padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+ #weigh.active{display:grid}
+ #weigh>*:not(.dock){margin:0!important}
+ #weigh .wtop{grid-column:1/-1}
+ #weigh .hero{grid-column:1;padding:30px 24px 22px}
+ #weigh .weighpanel{grid-column:1;padding:20px}
+ #weigh .pricebox{grid-column:1}
+ #weigh>.panel:not(.weighpanel):not(.pricebox){grid-column:2;grid-row:2/5;align-self:stretch;padding:22px;min-height:420px;display:flex;flex-direction:column}
+ #weigh .basketlist,#weigh #basketList{max-height:58vh;overflow:auto}
+ .herototal{font-size:68px}
+ .herostats b{font-size:13px}.herostats small{font-size:8.5px;white-space:nowrap;letter-spacing:.04em}
+ .weightfield input{font-size:72px;min-height:110px}
+ .scale{min-height:76px}.scale #weighText{font-size:17px}
+ .kg{font-size:19px}.basketrow{padding:14px 4px}
+ .wctx b{font-size:19px}.iconback{width:48px;height:48px}
+ .dock{width:min(100%,760px);max-width:760px;border-radius:28px 28px 0 0;padding:16px 22px calc(18px + env(safe-area-inset-bottom))}
+ .dock .btn{min-height:54px;font-size:15px}
+ .dockinfo b{font-size:22px}
+ /* riwayat & nota */
+ #history,#receipt{max-width:760px;margin:0 auto}
+ .history-list{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+ .exportgrid{grid-template-columns:repeat(4,1fr)}
+ .bnav{width:480px;bottom:calc(16px + env(safe-area-inset-bottom))}
+ .bnav button{font-size:11px;padding:10px 4px 9px}
+ .dialog{width:min(100%,600px);padding:26px}
+}
+/* tablet landscape: tinggi layar pendek */
+@media(min-width:760px) and (orientation:landscape) and (max-height:820px){
+ .herototal{font-size:56px;margin:6px 0 14px}
+ .weightfield input{font-size:60px;min-height:92px}
+ #weigh .hero{padding:20px 22px 16px}
+ #weigh .basketlist,#weigh #basketList{max-height:46vh}
+}
+
+/* pengingat timbangan belum disimpan */
+.remind{position:fixed;left:0;right:0;margin:auto;bottom:calc(86px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);z-index:6;display:none;align-items:center;gap:9px;border:1px solid #f28b4540;background:#2a1d13f2;backdrop-filter:blur(14px);color:#ffb078;border-radius:99px;padding:9px 15px 9px 12px;font:700 12px var(--font-body);box-shadow:0 10px 26px #0006}
+.remind.show{display:flex}
+.remind i{width:8px;height:8px;border-radius:50%;background:var(--orange);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+body[data-screen="weigh"] .remind{display:none!important}
+.bnav button[data-nav="weigh"].pend:after{content:"";position:absolute;margin:-2px 0 0 18px;width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 2px #12171b}
+.bnav button{position:relative}
+@media(min-width:760px){.remind{bottom:calc(92px + env(safe-area-inset-bottom))}}
+@media print{.remind{display:none!important}}
+
+/* riwayat panen: tampilan ringkas dan profesional */
+.hsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.hsum:empty{display:none}
+.hsum div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;min-width:0}
+.hsum small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:700;text-transform:uppercase}
+.hsum b{display:block;margin-top:4px;font:600 15px var(--font-mono);color:var(--ink);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.hz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.hz-blok{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hz-title{font:700 17px var(--font-heading);letter-spacing:-.02em;margin-top:3px;color:var(--ink)}
+.hz-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.hz-pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap;background:#ffffff0d;color:var(--soft)}
+.hz-pill.done{background:var(--orange-soft);color:var(--orange-ink)}
+.hz-step{border-bottom:1px solid var(--line)}
+.hz-step:last-of-type{border-bottom:0}
+.hz-step summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 0}
+.hz-step summary::-webkit-details-marker{display:none}
+.hz-step summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 2px 0 4px;flex:none;transition:transform .2s}
+.hz-step[open] summary::after{transform:rotate(-135deg)}
+.hz-l{flex:1;min-width:0}
+.hz-r{text-align:right;flex:none}
+.hz-step-name{font-weight:700;font-size:14px;color:var(--ink)}
+.hz-step-sub{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-step-kg{font:600 14px var(--font-mono);color:var(--ink)}
+.hz-step-tag{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+.hz-step-tag.akhir{color:var(--orange-ink)}
+.hz-body{padding:0 0 14px}
+.hz-grid,.hz-total-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hz-cell{background:var(--field);border-radius:12px;padding:9px 10px;min-width:0}
+.hz-cell small{display:block;font-size:9.5px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.hz-cell b{display:block;margin-top:3px;font:600 13px var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-line{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.hz-line b{color:var(--ink);font-weight:700}
+.hz-note{font-size:11px;color:var(--muted);margin-top:6px}
+.hz-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hz-actions .btn{min-height:38px;padding:8px 12px;font-size:12px}
+.hz-danger{color:var(--red)!important;border-color:#b4493d55!important}
+.hz-total{margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:12px}
+.hz-total .hz-blok{margin-bottom:8px}
+.hz-total .hz-cell{background:#ffffff08}
+@media(min-width:760px){.hz-total-grid{grid-template-columns:repeat(4,1fr)}.hsum b{font-size:17px}}
+.dialog .field{margin:0 0 12px}.dialog .field label{display:block;margin-bottom:6px;font-size:12px;color:var(--soft);font-weight:700}.dialog .btnrow{display:flex;gap:8px}.dialog .btnrow .btn{flex:1}.block-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.block-chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:0.5px solid rgba(255,255,255,.16);background:transparent;color:#e5e7eb;cursor:pointer}
+.block-group.collapsed .hz-card{display:none}
+.block-sep[data-blok]{cursor:pointer;user-select:none}
+.chip.on{background:#f08c3a;border-color:#f08c3a;color:#111827;font-weight:700}
+.hz-akum-btn{cursor:pointer;list-style:none;padding:10px 0;font-weight:700;color:#f0a06a}
+.hz-akum-btn::-webkit-details-marker{display:none}
+#historySummary{position:sticky;top:0;z-index:5;background:#0d1116;padding:8px 0}
+.hz-step-kg{font-size:18px;font-weight:800}
+.hz-step-sub{opacity:.75}
+.hz-danger-row{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.splash{background:#1b1f24;color:#f3f4f6}
+.splashinner{width:min(100%,280px);animation:rise .5s var(--ease) both}
+.splashmark{width:56px;height:56px;margin:0 auto 18px;border-radius:16px;background:#f08c3a;display:flex;align-items:center;justify-content:center}
+.splashmark span{width:20px;height:20px;border-radius:50%;background:#1b1f24}
+.splashbrand{font:700 12px var(--font-heading);letter-spacing:.24em;color:#9ca3af}
+.splashname{font:800 24px var(--font-heading);letter-spacing:-.02em;margin-top:6px;color:#f3f4f6}
+.splashbar{width:120px;height:3px;border-radius:9px;background:#2a2f36;margin:22px auto 0;overflow:hidden}
+.splashbar i{display:block;height:100%;width:0;background:#f08c3a;border-radius:9px;animation:splashFill 1.3s var(--ease) forwards}
+@keyframes splashFill{to{width:100%}}
+</style></head>
+<body>
+<div class="splash" id="splash"><div class="splashinner"><div class="splashmark"><span></span></div><div class="splashbrand">SEMARFARM</div><div class="splashname">Timbang Panen</div><div class="splashbar"><i></i></div></div></div>
+<div class="app">
+
+<section class="screen active" id="start">
+<div class="draftbox" id="draftBox"><small>TIMBANGAN BELUM DISIMPAN</small><b id="draftInfo"></b><div class="draftbtns"><button class="btn ghost" id="discardDraft">Buang</button><button class="btn accent" id="resumeDraft">Lanjutkan</button></div></div>
+<h1 class="title">Panen baru</h1>
+<div class="panel">
+<div class="panelhead">Informasi Panen</div>
+<div class="formstack"><div class="field"><label>Kolam / Blok (Owner)</label><select id="pondSelect" required><option value="">Pilih kolam atau blok...</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Nama Pembeli <span style="font-weight:500;color:#9aa0a8">(opsional)</span></label><input id="buyer" placeholder="Pembeli"></div><div class="field"><label>Nama Petugas</label><input id="officer" placeholder="Petugas"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Jenis Panen</label><select id="harvestType" required><option value="">Pilih jenis...</option><option value="Parsial 1">Parsial 1</option><option value="Parsial 2">Parsial 2</option><option value="Parsial 3">Parsial 3</option><option value="Panen Akhir">Panen Akhir</option></select></div><div class="field"><label>Tanggal Panen</label><input type="date" id="harvestDate"></div></div></div><div class="warning" id="startWarn"></div>
+<button class="btn primary full" id="continueBtn" style="margin-top:18px">Lanjut ke Penimbangan <span style="font-size:18px;margin-left:5px">→</span></button>
+<button class="btn ghost full" id="openHistory" style="margin-top:8px">Riwayat Hasil Panen · <span id="historyCount">0 transaksi</span></button>
+</div>
+<div class="connection-note" id="connectionNote"><span class="connection-dot"></span><span>Menunggu koneksi data kolam dan penyimpanan dari SEMARfarm.</span></div>
+</section>
+
+<section class="screen" id="weigh">
+<div class="wtop"><button class="iconback" id="backStart" aria-label="Kembali ke informasi panen"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><div class="wctx"><small>Penimbangan</small><b id="selectedSummary">Kolam terpilih</b></div></div>
+
+<div class="hero"><small>TOTAL BERAT</small><strong class="herototal" id="allTotal">0,00 kg</strong>
+<div class="herostats"><div><small>FRESH</small><b id="freshTotal">0,00 kg</b></div><div><small>BS</small><b id="bsTotal">0,00 kg</b></div><div><small>KERANJANG</small><b id="basketTotal">0</b></div><div><small>RATA-RATA</small><b id="average">0,00 kg</b></div></div></div>
+
+<div class="panel weighpanel">
+<div class="typechoice"><button class="active" data-kind="Fresh">FRESH</button><button data-kind="BS">BS</button></div>
+<div class="weightfield"><input id="weight" inputmode="decimal" value="30" placeholder="0,00" aria-label="Berat satu keranjang (kg)" autocomplete="off"><span>kg</span></div>
+<button class="scale" id="weighBtn"><span class="fill" id="bar"></span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8 10.2a5.2 5.2 0 0 1 8 0"/><path d="m12 13.2 2.2-2.6"/><path d="M8.5 16.5h7"/></svg></span><span id="weighText">TIMBANG</span></button>
+<div class="progressrow"><span class="process" id="process">Siap menimbang</span><strong id="percent">0%</strong></div>
+<div class="hint">Tekan satu kali · proses selama 2 detik</div>
+<div class="notice" id="weighNotice"></div><div class="warning" id="weighWarn"></div>
+</div>
+
+<div class="panel"><div class="baskethead"><span>Daftar Keranjang</span><span class="count" id="basketCount">0 keranjang</span></div><div id="basketList" class="empty">Belum ada keranjang ditimbang</div></div>
+
+<details class="panel pricebox" id="priceBox"><summary><span>Harga &amp; omzet</span><span class="badge" id="priceReq">Wajib diisi</span><span class="mini" id="omzetMini">Rp0</span></summary>
+<div class="inner"><div class="formstack">
+<div class="compact-grid"><div class="field"><label>Size Fresh (opsional)</label><input id="freshSize" inputmode="decimal" placeholder="Contoh: 30"></div><div class="field"><label>Size BS (opsional)</label><input id="bsSize" inputmode="decimal" placeholder="Contoh: 80"></div></div>
+<div class="field"><label>Harga Fresh per kilogram (Rp)</label><input id="freshPrice" inputmode="numeric" value="20000"></div>
+<div class="compact-grid"><div class="field"><label>Persentase harga BS</label><select id="bsPercent"><option value="" disabled hidden>Pilih…</option><option value="70">70%</option><option value="72.5">72,5%</option><option value="75" selected>75%</option></select></div><div class="field"><label>Harga BS / kg · otomatis</label><input id="bsPrice" class="readonly" readonly value="Rp15.000"></div></div>
+</div>
+<div class="moneyline"><span>Omzet Fresh</span><strong id="freshRevenue">Rp0</strong></div><div class="moneyline"><span>Omzet BS</span><strong id="bsRevenue">Rp0</strong></div><div class="moneyline grand"><span>Total Omzet</span><strong id="totalRevenue">Rp0</strong></div></div></details>
+
+<div class="dock"><div class="warning" id="saveWarn"></div><div class="dockrow"><div class="dockinfo"><small>TOTAL OMZET</small><b id="dockOmzet">Rp0</b></div><button class="btn outline" id="savePartial">Simpan Parsial</button><button class="btn solid" id="saveFinal">Selesai Panen</button></div></div>
+</section>
+
+<section class="screen" id="history">
+<button class="back" id="backHistory">← Kembali ke awal</button>
+<div class="kicker">Catatan hasil per siklus</div><h1 class="title">Riwayat Hasil Panen</h1>
+<p class="desc">Parsial 1, 2, 3, dan Panen Akhir tergabung berdasarkan blok dan kolam.</p>
+<div id="historySummary" class="hsum"></div><div id="historyList" class="history-list"><div class="empty">Belum ada riwayat panen dari SEMARfarm.</div></div>
+</section>
+
+<section class="screen" id="receipt">
+<button class="back" id="backReceipt">← Kembali</button><div class="kicker">Transaksi tersimpan</div><h1 class="title">Nota Panen</h1><p class="desc">Periksa rincian nota sebelum membagikannya.</p>
+<div id="noteInline"></div><div class="exportgrid"><button class="btn secondary" data-export="jpg">Unduh JPG</button><button class="btn secondary" data-export="excel">Excel</button><button class="btn secondary" data-export="word">Word</button><button class="btn secondary" data-export="csv">CSV</button></div>
+<div class="btnrow"><button class="btn success" id="share">Share Nota</button><button class="btn ghost" id="finish">Tutup</button></div>
+</section>
+</div>
+
+<button class="remind" id="remind"><i></i><span id="remindText"></span></button>
+<nav class="bnav" id="bnav" aria-label="Navigasi panen">
+<button data-nav="weigh" class="on"><svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M4 7 1.8 12.5a2.2 2.2 0 0 0 4.4 0z"/><path d="M20 7l-2.2 5.5a2.2 2.2 0 0 0 4.4 0z"/></svg>Timbang</button>
+<button data-nav="history"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2.5"/><path d="M9.5 4h5v2.5h-5z"/><path d="M9 11h6M9 14.5h4"/></svg>Riwayat</button>
+<button data-nav="home"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+</nav>
+<div class="dialogback" id="confirm"><div class="dialog"><div class="check" style="background:var(--redbg);color:var(--red)">!</div><h2 id="confirmTitle">Konfirmasi</h2><p id="confirmBody"></p><div class="btnrow"><button class="btn secondary" id="cancelConfirm">Batal</button><button class="btn success" id="yesConfirm">Ya, lanjutkan</button></div></div></div>
+<div class="dialogback" id="success"><div class="dialog"><div class="check">✓</div><h2 id="successTitle">Panen tersimpan</h2><p id="successSubtitle"></p><div id="successInfo"></div><div class="btnrow"><button class="btn secondary" id="successClose">Selesai</button><button class="btn success" id="seeReceipt">Lihat Nota</button></div></div></div>
+<div class="dialogback" id="noteDialog"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>NOTA PANEN</b><button class="btn ghost" id="closeNote" style="min-height:38px;padding:5px 12px">Tutup ✕</button></div><div id="notePrint"></div><div class="exportgrid"><button class="btn secondary" data-export="jpg">JPG</button><button class="btn secondary" data-export="excel">Excel</button><button class="btn secondary" data-export="word">Word</button><button class="btn secondary" data-export="csv">CSV</button></div><button class="btn success full" id="share2" style="margin-top:12px">Share Nota</button></div></div>
+<script>(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const S = { pond:null, kind:"Fresh", baskets:[], busy:false, receipt:null, confirm:null, history:[], pondOptions:[] };
+const C = () => window.SEMARFARM_PANEN_CONFIG || {};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n = v => {
+  const raw = String(v ?? "").trim().replace(/\s/g,"");
+  if (!raw) return NaN;
+  return Number(raw.replace(/\.(?=\d{3}(?:\D|$))/g,"").replace(",","."));
+};
+const kg = v => Number(v || 0).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rp = v => "Rp"+Math.round(Number(v||0)).toLocaleString("id-ID");
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const time = () => new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+/* Draft otomatis: timbangan yang belum disimpan bertahan walau app ditutup */
+const DRAFT_KEY="semarfarm_panen_draft_v1";
+const draft={
+  get(){try{const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");return v&&Array.isArray(v.baskets)&&v.baskets.length?v:null;}catch(e){return null;}},
+  put(){try{
+    if(!S.pond||!S.baskets.length){localStorage.removeItem(DRAFT_KEY);return;}
+    localStorage.setItem(DRAFT_KEY,JSON.stringify({pondId:S.pond.id,cycleId:S.pond.cycleId,harvestType:$("harvestType").value,buyer:$("buyer").value,date:$("harvestDate").value,officer:$("officer").value,kind:S.kind,baskets:S.baskets,freshPrice:$("freshPrice").value,bsPercent:$("bsPercent").value,freshSize:$("freshSize").value,bsSize:$("bsSize").value,savedAt:Date.now()}));
+  }catch(e){}},
+  clear(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+};
+
+function updateReminder(){
+  const d=draft.get(),r=$("remind"),t=document.querySelector('#bnav [data-nav="weigh"]');
+  const live=S.pond&&S.baskets&&S.baskets.length?S.baskets.length:(d?d.baskets.length:0);
+  if(r){r.classList.toggle("show",live>0);$("remindText").textContent=live+" keranjang belum disimpan · Lanjutkan";}
+  if(t)t.classList.toggle("pend",live>0);
+}
+function screen(id) {
+  if(typeof syncSaveButtons==="function")syncSaveButtons();
+  document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));
+  const target=$(id);
+  if(target) target.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+  document.body.dataset.screen=id;
+  updateReminder();
+  document.querySelectorAll("#bnav button[data-nav]").forEach(b=>{const on=b.dataset.nav==="history"?id==="history":b.dataset.nav==="weigh"?(id==="weigh"||id==="start"):false;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");});
+}
+function warn(id,msg) { const el=$(id); if(el){el.textContent=msg;el.classList.add("show");} }
+function clear(id) { const el=$(id); if(el) el.classList.remove("show"); }
+function overlay(id,v) { const el=$(id); if(el) el.classList.toggle("show",v); }
+function setConnectionNote(message) { const el=$("connectionNote"); if(el) el.querySelector("span:last-child").textContent=message; }
+
+async function loadPonds() {
+  const cfg=C();
+  if(typeof cfg.getPondOptions==="function") return await cfg.getPondOptions();
+  if(Array.isArray(cfg.pondOptions)) return cfg.pondOptions;
+  return [];
+}
+async function loadHistory() {
+  const cfg=C();
+  if(typeof cfg.getHistory==="function") return await cfg.getHistory();
+  if(Array.isArray(cfg.initialHistory)) return cfg.initialHistory;
+  return [];
+}
+function populatePonds(items) {
+  const select=$("pondSelect");
+  select.replaceChildren(new Option("Pilih kolam atau blok...",""));
+  S.pondOptions=Array.isArray(items)?items:[];
+  S.pondOptions.forEach(p=>{
+    if(!p || p.id==null) return;
+    const o=new Option(`${p.code||""} · ${p.name||""} — ${p.block||"Owner"}`,String(p.id));
+    o.disabled=p.cycleActive!==true;
+    select.add(o);
+  });
+  if(!S.pondOptions.length) setConnectionNote("Data kolam belum tersedia. Buka ulang aplikasi dari SEMARfarm untuk memuat data kolam.");
+}
+function draftPond(d){const p=S.pondOptions.find(x=>String(x.id)===String(d.pondId));return p&&p.cycleActive===true&&p.cycleId===d.cycleId?p:null;}
+function showDraft() {
+  const box=$("draftBox"),d=draft.get();
+  if(!d){box.classList.remove("show");return;}
+  const p=draftPond(d);
+  if(!p){draft.clear();box.classList.remove("show");return;}
+  const total=d.baskets.reduce((a,x)=>a+(Number(x.weight)||0),0);
+  $("draftInfo").textContent=`${p.code||""} · ${p.name||""} · ${d.harvestType||"—"} · ${d.baskets.length} keranjang · ${kg(total)} kg`;
+  box.classList.add("show");
+}
+function resumeDraft() {
+  const d=draft.get(),p=d&&draftPond(d);
+  if(!p){draft.clear();showDraft();return;}
+  $("pondSelect").value=String(p.id);$("harvestType").value=d.harvestType||"";syncSaveButtons();$("buyer").value=d.buyer||"";
+  $("harvestDate").value=d.date||today();$("officer").value=d.officer||C().officerName||"";
+  S.pond=p;S.kind=d.kind==="BS"?"BS":"Fresh";
+  S.baskets=d.baskets.map(x=>({kind:x.kind==="BS"?"BS":"Fresh",weight:Number(x.weight)||0,time:String(x.time||"")}));
+  $("selectedSummary").textContent=`${p.code||""} · ${p.name||""} / ${p.block||""} · ${$("harvestType").value}`;
+  document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x.dataset.kind===S.kind));
+  $("weight").value="30";$("freshPrice").value=d.freshPrice||"";$("bsPercent").value=d.bsPercent||"";$("freshSize").value=d.freshSize||"";$("bsSize").value=d.bsSize||"";
+  $("priceBox").open=false;render();calc();screen("weigh");$("draftBox").classList.remove("show");
+}
+async function init() {
+  setTimeout(()=>$("splash")?.classList.add("hide"),1450);
+  $("harvestDate").value=today();
+  $("officer").value=C().officerName||"";
+  let ponds=[],history=[];
+  try {
+    [ponds,history]=await Promise.all([loadPonds(),loadHistory()]);
+  } catch(err) {
+    setConnectionNote("Gagal memuat data SEMARfarm: "+(err&&err.message||err));
+    console.error("SEMARfarm Panen load:",err);
+    return;
+  }
+  try {
+    populatePonds(ponds);
+    S.history=Array.isArray(history)?history:[];
+    renderHistory();showDraft();
+    if(S.pondOptions.length) setConnectionNote("Data kolam dimuat dari penyedia data SEMARfarm.");
+  } catch(err) {
+    setConnectionNote("Gagal menampilkan data: "+(err&&err.message||err));
+    console.error("SEMARfarm Panen render:",err);
+  }
+}
+function getPond() {
+  const id=$("pondSelect").value;
+  return S.pondOptions.find(p=>String(p.id)===String(id))||null;
+}
+function start() {
+  clear("startWarn");
+  S.pond=getPond();
+  if(!S.pond){warn("startWarn","Pilih kolam dari data utama SEMARfarm.");return;}
+  if(!$("harvestType").value){warn("startWarn","Pilih jenis panen terlebih dahulu.");return;}
+  if(S.pond.cycleActive!==true){warn("startWarn","Siklus kolam belum aktif. Panen tidak dapat dimulai.");return;}
+  const begin=()=>{
+  $("selectedSummary").textContent=`${S.pond.code||""} · ${S.pond.name||""} / ${S.pond.block||""} · ${$("harvestType").value}`;
+  S.baskets=[]; S.kind="Fresh";
+  document.querySelectorAll("[data-kind]").forEach(b=>b.classList.toggle("active",b.dataset.kind==="Fresh"));
+  $("weight").value="30"; $("buyer").value=$("buyer").value.trim();
+  $("freshPrice").value=""; $("bsPercent").value=""; $("freshSize").value=""; $("bsSize").value="";
+  $("priceBox").open=false; render(); calc(); screen("weigh");
+  };
+  if(draft.get()){confirmAction("Ada timbangan belum disimpan","Memulai penimbangan baru akan menghapus timbangan yang belum disimpan tadi.",begin,"Ya, mulai baru");return;}
+  begin();
+}
+function render() {
+  $("basketCount").textContent=`${S.baskets.length} keranjang`;
+  if(!S.baskets.length){$("basketList").className="empty";$("basketList").textContent="Belum ada keranjang ditimbang";return;}
+  $("basketList").className="basketlist";$("basketList").replaceChildren();
+  S.baskets.forEach((b,i)=>{
+    const row=document.createElement("div"); row.className="basketrow"+(b.kind==="BS"?" bs":"");
+    row.innerHTML=`<div class="number">${i+1}</div><div><div class="kind">${esc(b.kind)}</div><div class="hint" style="margin:2px 0 0">Waktu ${esc(b.time)}</div></div><div class="kg">${kg(b.weight)} kg</div><button class="del" aria-label="Hapus keranjang">×</button>`;
+    row.querySelector("button").onclick=()=>confirmAction("Hapus keranjang?","Keranjang ini akan dihapus dan seluruh hitungan diperbarui.",()=>{S.baskets.splice(i,1);render();calc();});
+    $("basketList").append(row);
+  });
+}
+function calc() {
+  const fresh=S.baskets.filter(x=>x.kind==="Fresh").reduce((a,b)=>a+b.weight,0);
+  const bs=S.baskets.filter(x=>x.kind==="BS").reduce((a,b)=>a+b.weight,0);
+  const count=S.baskets.length,total=fresh+bs,avg=count?total/count:0;
+  const fp=n($("freshPrice").value),pct=n($("bsPercent").value);
+  const validFp=Number.isFinite(fp)?fp:0, validPct=Number.isFinite(pct)?pct:0;
+  const bp=validFp*validPct/100,rf=fresh*validFp,rb=bs*bp;
+  $("freshTotal").textContent=kg(fresh)+" kg"; $("bsTotal").textContent=kg(bs)+" kg";
+  $("allTotal").textContent=kg(total)+" kg"; $("basketTotal").textContent=count;
+  $("average").textContent=kg(avg)+" kg"; $("bsPrice").value=Number.isFinite(fp)&&Number.isFinite(pct)?rp(bp):"";
+  $("freshRevenue").textContent=rp(rf); $("bsRevenue").textContent=rp(rb); $("totalRevenue").textContent=rp(rf+rb);
+  $("dockOmzet").textContent=$("omzetMini").textContent=rp(rf+rb); $("priceReq").style.display=(Number.isFinite(fp)&&Number.isFinite(pct))?"none":"";
+  draft.put();
+  return {fresh,bs,count,total,average:avg,freshPrice:validFp,bsPercent:validPct,bsPrice:bp,freshRevenue:rf,bsRevenue:rb,totalRevenue:rf+rb};
+}
+function weigh() {
+  clear("weighWarn"); if(S.busy)return;
+  const raw=$("weight").value,w=n(raw);
+  if(!raw.trim()||!Number.isFinite(w)||w<=0){warn("weighWarn","Masukkan berat angka yang lebih besar dari 0 kg.");return;}
+  S.busy=true;$("weighBtn").disabled=true;$("weighBtn").classList.add("busy");
+  $("weighText").textContent="PROSES";$("process").textContent="Sedang menimbang…";$("weighNotice").classList.remove("show");
+  const started=performance.now();
+  function tick(now) {
+    const p=Math.min(100,Math.floor((now-started)/20));
+    $("percent").textContent=p+"%";$("bar").style.width=p+"%";
+    if(p<100){requestAnimationFrame(tick);return;}
+    S.baskets.push({kind:S.kind,weight:Math.round(w*100)/100,time:time()});
+    render();calc();S.busy=false;$("weighBtn").disabled=false;$("weighBtn").classList.remove("busy");
+    $("weighText").textContent="TIMBANG";$("process").textContent="Timbang berhasil";
+    $("weighNotice").textContent=`${S.kind} ${kg(w)} kg berhasil ditambahkan.`;$("weighNotice").classList.add("show");
+    $("weight").value="30";setTimeout(()=>{$("bar").style.width="0%";},500);
+  }
+  requestAnimationFrame(tick);
+}
+function confirmAction(title,body,fn,yes="Ya, lanjutkan") {
+  S.confirm=fn;$("confirmTitle").textContent=title;$("confirmBody").textContent=body;
+  $("yesConfirm").textContent=yes;overlay("confirm",true);
+}
+const URUTAN_PARSIAL=["Parsial 1","Parsial 2","Parsial 3"];
+// Aturan urutan panen dalam satu siklus. Sama dengan pemeriksaan di bridge aplikasi utama.
+function cekUrutanPanen(jenis,tahapSiklus) {
+  const sudahAkhir=tahapSiklus.some(j=>j==="Panen Akhir");
+  if(sudahAkhir) return "Siklus ini sudah ditutup dengan Panen Akhir. Tidak bisa menambah panen baru.";
+  if(tahapSiklus.includes(jenis)) return `${jenis} sudah tercatat di siklus ini. Perubahan hanya lewat Koreksi oleh Owner.`;
+  const idx=URUTAN_PARSIAL.indexOf(jenis);
+  if(idx>0&&!tahapSiklus.includes(URUTAN_PARSIAL[idx-1])) return `${jenis} harus didahului ${URUTAN_PARSIAL[idx-1]}.`;
+  return "";
+}
+function save(status) {
+  clear("saveWarn");
+  if(!S.pond||S.pond.cycleActive!==true){warn("saveWarn","Kolam atau siklus tidak aktif.");return;}
+  if(!S.baskets.length){warn("saveWarn","Belum ada keranjang yang ditimbang.");return;}
+  if(!$("harvestDate").value){warn("saveWarn","Tanggal panen wajib diisi.");return;}
+  if(!$("harvestType").value){warn("saveWarn","Jenis panen wajib dipilih.");return;}
+  if(!$("officer").value.trim()){warn("saveWarn","Nama petugas wajib diisi.");return;}
+  const isAkhir=$("harvestType").value==="Panen Akhir";
+  const tahap=S.history.filter(r=>r?.pond&&String(r.pond.id)===String(S.pond.id)&&r.pond.cycleId===S.pond.cycleId).map(r=>r.harvestType);
+  const salahUrutan=cekUrutanPanen($("harvestType").value,tahap);
+  if(salahUrutan){warn("saveWarn",salahUrutan);return;}
+  if(status==="Selesai"&&!isAkhir){warn("saveWarn","Jenis Parsial 1–3 selalu disimpan sebagai Parsial. Pilih Panen Akhir untuk menyelesaikan panen.");return;}
+  if(status!=="Selesai"&&isAkhir){warn("saveWarn","Jenis Panen Akhir harus disimpan dengan tombol Selesai Panen.");return;}
+  const totals=calc(),price=n($("freshPrice").value),pct=n($("bsPercent").value);
+  if(!Number.isFinite(price)||price<0){$("priceBox").open=true;warn("saveWarn","Harga Fresh wajib diisi dengan angka yang valid.");return;}
+  if(!Number.isFinite(pct)||pct<0||pct>100){$("priceBox").open=true;warn("saveWarn","Pilih persentase harga BS yang valid.");return;}
+  const proceed=()=>persist({
+    id:null,transactionId:S.txId||(S.txId="panen-"+S.pond.id+"-"+S.pond.cycleId+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),pond:{id:S.pond.id,code:S.pond.code,name:S.pond.name,block:S.pond.block,cycleId:S.pond.cycleId},
+    buyer:$("buyer").value.trim(),harvestType:$("harvestType").value,date:$("harvestDate").value,
+    officer:$("officer").value.trim(),freshSize:$("freshSize").value.trim(),bsSize:$("bsSize").value.trim(),
+    baskets:S.baskets.map((x,i)=>({...x,no:i+1})),...totals,status,
+    createdAt:new Date().toISOString(),createdAtLabel:new Date().toLocaleString("id-ID")
+  });
+  if(status==="Selesai")confirmAction("Konfirmasi Panen Akhir","Transaksi ini dicatat sebagai Panen Akhir. Siklus budidaya tetap berjalan dan tidak ditutup.",proceed,"Simpan Panen Akhir");
+  else proceed();
+}
+async function persist(record) {
+  if(S.saving){warn("saveWarn","Penyimpanan sedang berlangsung. Tunggu hingga selesai.");return;}
+  S.saving=true;
+  const saveHarvest=C().saveHarvest;
+  if(typeof saveHarvest!=="function") {
+    warn("saveWarn","Penyimpanan belum tersedia. Buka ulang aplikasi dari SEMARfarm, lalu coba lagi.");
+    S.saving=false;
+    return;
+  }
+  try {
+    const saved=await saveHarvest(record);
+    if(!saved || saved.id==null) throw new Error("Penyimpanan belum terkonfirmasi. Coba lagi.");
+    const finalRecord={...record,...saved};
+    S.txId=null;
+    await segarkanRiwayat();
+    renderHistory();S.receipt=finalRecord;S.baskets=[];render();calc();
+    $("successTitle").textContent=finalRecord.status==="Parsial"?"Parsial tersimpan":"Panen Akhir tersimpan";
+    $("successSubtitle").textContent=`${finalRecord.pond.code} · ${finalRecord.pond.name} — ${finalRecord.harvestType}`;
+    $("successInfo").innerHTML=`<div class="moneyline"><span>Fresh</span><strong>${kg(finalRecord.fresh)} kg</strong></div><div class="moneyline"><span>BS</span><strong>${kg(finalRecord.bs)} kg</strong></div><div class="moneyline"><span>Total berat</span><strong>${kg(finalRecord.total)} kg</strong></div><div class="moneyline grand"><span>Total omzet</span><strong>${rp(finalRecord.totalRevenue)}</strong></div>`;
+    overlay("success",true);
+  } catch(err) {
+    console.error("SEMARfarm Panen save:",err);
+    warn("saveWarn","Gagal menyimpan: "+(err?.message||"Periksa koneksi dan izin akun."));
+  } finally { S.saving=false; }
+}
+function note(r) {
+  const group=k=>r.baskets.filter(b=>b.kind===k);
+  const table=k=>group(k).map((b,i)=>`<tr><td>${i+1}</td><td>${kg(b.weight)} kg</td><td>${esc(b.time)}</td></tr>`).join("")||'<tr><td colspan="3">Tidak ada keranjang</td></tr>';
+  return `<article class="note"><h2>NOTA PANEN</h2><div class="notesub">${esc(r.harvestType)} · ${r.status==="Parsial"?"PARSIAL":"SELESAI"}</div><hr><div class="notegrid"><div><b>Kolam / Blok</b>${esc(r.pond.code)} · ${esc(r.pond.name)} / ${esc(r.pond.block)}</div><div><b>Tanggal</b>${esc(r.date)}</div><div><b>Pembeli</b>${esc(r.buyer||"—")}</div><div><b>Petugas</b>${esc(r.officer||"—")}</div><div><b>Size Fresh</b>${esc(r.freshSize||"—")}</div><div><b>Size BS</b>${esc(r.bsSize||"—")}</div></div><hr><h3>FRESH · ${group("Fresh").length} KALI TIMBANG</h3><table><tr><th>No</th><th>Berat</th><th>Waktu</th></tr>${table("Fresh")}<tr><th colspan="2">Total Fresh</th><th>${kg(r.fresh)} kg</th></tr></table><h3>BS · ${group("BS").length} KALI TIMBANG</h3><table><tr><th>No</th><th>Berat</th><th>Waktu</th></tr>${table("BS")}<tr><th colspan="2">Total BS</th><th>${kg(r.bs)} kg</th></tr></table><hr><h3>RINGKASAN HARGA</h3><div class="notegrid"><div><b>Harga Fresh / kg</b>${rp(r.freshPrice)}</div><div><b>Harga BS / kg (${String(r.bsPercent).replace(".",",")}%)</b>${rp(r.bsPrice)}</div><div><b>Total berat</b>${kg(r.total)} kg</div><div><b>Jumlah keranjang</b>${r.count}</div></div><div class="notetotal">TOTAL OMZET: ${rp(r.totalRevenue)}</div><div class="foot">Nota dibuat ${esc(r.createdAtLabel||r.createdAt||"")} · SEMARfarm</div></article>`;
+}
+function hitungUlang(baskets,freshPrice,bsPercent) {
+  const fresh=baskets.filter(x=>x.kind==="Fresh").reduce((a,b)=>a+Number(b.weight||0),0);
+  const bs=baskets.filter(x=>x.kind==="BS").reduce((a,b)=>a+Number(b.weight||0),0);
+  const count=baskets.length,total=fresh+bs,average=count?total/count:0;
+  const fp=Number(freshPrice)||0,pct=Number(bsPercent)||0;
+  const bsPrice=fp*pct/100,freshRevenue=fresh*fp,bsRevenue=bs*bsPrice;
+  return {fresh,bs,count,total,average,freshPrice:fp,bsPercent:pct,bsPrice,freshRevenue,bsRevenue,totalRevenue:freshRevenue+bsRevenue};
+}
+// Muat ulang riwayat dari sumber data utama setelah setiap perubahan, agar tampilan tidak berbeda dengan data tersimpan.
+async function segarkanRiwayat() {
+  try { const data=await loadHistory(); S.history=Array.isArray(data)?data:[]; }
+  catch(err) { console.error("SEMARfarm Panen refresh:",err); }
+  renderHistory();
+}
+// Form seragam untuk koreksi dan edit. onSimpan menerima (box, pesan) dan mengembalikan false bila data belum valid.
+function bukaFormSheet(judul,isiHtml,onSimpan) {
+  document.getElementById("formSheet")?.remove();
+  const box=document.createElement("div");
+  box.id="formSheet";box.className="dialogback show";
+  box.innerHTML=`<div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><b>${esc(judul)}</b><button class="btn ghost" data-batal style="min-height:38px;padding:5px 12px">Tutup ✕</button></div>${isiHtml}<div class="warning" id="fsPesan" style="margin-top:8px"></div><div class="btnrow" style="margin-top:14px"><button class="btn secondary" data-batal>Batal</button><button class="btn solid" data-simpan>Simpan</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelectorAll("[data-batal]").forEach(b=>b.onclick=()=>box.remove());
+  const tombol=box.querySelector("[data-simpan]");
+  const pesan=t=>{const el=box.querySelector("#fsPesan");el.textContent=t;el.classList.toggle("show",!!t);};
+  tombol.onclick=async()=>{
+    tombol.disabled=true;
+    try {
+      const ok=await onSimpan(box,pesan);
+      if(ok!==false) box.remove();
+    } catch(err) {
+      console.error("SEMARfarm Panen form:",err);
+      pesan("Gagal menyimpan: "+(err?.message||"Periksa koneksi dan izin akun."));
+    } finally {
+      if(document.body.contains(box)) tombol.disabled=false;
+    }
+  };
+  return box;
+}
+function koreksiBukaForm(r) {
+  const field=(lbl,inner)=>`<div class="field"><label>${lbl}</label>${inner}</div>`;
+  const baris=r.baskets.map((b,i)=>field(`${esc(b.kind)} #${i+1} (kg)`,`<input type="number" step="0.01" min="0" data-i="${i}" value="${Number(b.weight)||0}">`)).join("");
+  const opsi=["Parsial 1","Parsial 2","Parsial 3","Panen Akhir"].map(o=>`<option value="${o}"${o===r.harvestType?" selected":""}>${o}</option>`).join("");
+  bukaFormSheet("Koreksi panen",
+    `<div class="history-sub" style="margin-bottom:10px">${esc(r.pond.code)} · ${esc(r.pond.name)}</div>`+
+    field("Jenis panen",`<select id="kJenis">${opsi}</select>`)+baris+
+    `<div class="compact-grid">${field("Size fresh",`<input id="kFreshSize" value="${esc(r.freshSize||"")}">`)}${field("Size BS",`<input id="kBsSize" value="${esc(r.bsSize||"")}">`)}</div>`+
+    field("Alasan koreksi (wajib, minimal 5 huruf)",`<textarea id="kAlasan" rows="2"></textarea>`),
+    (box,pesan)=>koreksiSimpan(r,box,pesan));
+}
+async function koreksiSimpan(r,box,pesan) {
+  const inputs=[...box.querySelectorAll("input[data-i]")];
+  const baru=r.baskets.map((b,i)=>({...b,weight:Number(inputs[i].value)}));
+  if(baru.some(b=>!Number.isFinite(b.weight)||b.weight<0)){pesan("Berat keranjang harus angka yang valid.");return false;}
+  const alasan=box.querySelector("#kAlasan").value.trim();
+  if(alasan.length<5){pesan("Alasan koreksi wajib diisi (minimal 5 huruf).");return false;}
+  const jenis=box.querySelector("#kJenis").value,status=jenis==="Panen Akhir"?"Selesai":"Parsial";
+  const hitung=hitungUlang(baru,r.freshPrice,r.bsPercent);
+  const freshSize=box.querySelector("#kFreshSize").value.trim(),bsSize=box.querySelector("#kBsSize").value.trim();
+  const catat={tanggal:new Date().toISOString(),alasan,
+    sebelum:{jenis:r.harvestType,status:r.status,fresh:r.fresh,bs:r.bs,total:r.total,totalRevenue:r.totalRevenue,freshSize:r.freshSize||"",bsSize:r.bsSize||""},
+    sesudah:{jenis,status,fresh:hitung.fresh,bs:hitung.bs,total:hitung.total,totalRevenue:hitung.totalRevenue,freshSize,bsSize}};
+  const rec={...r,...hitung,harvestType:jenis,status,baskets:baru,freshSize,bsSize,koreksi:[...(r.koreksi||[]),catat]};
+  await C().koreksiHarvest(r,rec);
+  await segarkanRiwayat();
+  return true;
+}
+function ubahRiwayat(b) {
+  const id=b.dataset.edit;const r=S.history.find(x=>x.transactionId===id);if(!r)return;
+  bukaFormSheet("Edit pembeli & petugas",
+    `<div class="history-sub" style="margin-bottom:10px">${esc(r.pond.code)} · ${esc(r.harvestType)}</div>`+
+    `<div class="field"><label>Nama pembeli</label><input id="eBuyer" value="${esc(r.buyer||"")}"></div>`+
+    `<div class="field"><label>Nama petugas</label><input id="eOfficer" value="${esc(r.officer||"")}"></div>`,
+    async(box,pesan)=>{
+      const buyer=box.querySelector("#eBuyer").value.trim(),officer=box.querySelector("#eOfficer").value.trim();
+      if(!officer){pesan("Nama petugas wajib diisi.");return false;}
+      await C().editHarvest(r,{buyer,officer});
+      await segarkanRiwayat();
+      return true;
+    });
+}
+function hapusRiwayat(e) {
+  const ex=e.target.closest("[data-unduh]");if(ex){const rk=S.history.find(x=>x.transactionId===ex.dataset.tx);if(rk)exportFile(ex.dataset.unduh,rk);return;}
+  const kr=e.target.closest("[data-koreksi]");if(kr){const rk=S.history.find(x=>x.transactionId===kr.dataset.koreksi);if(rk)koreksiBukaForm(rk);return;}
+  const ed=e.target.closest("[data-edit]");if(ed){ubahRiwayat(ed);return;}
+  const b=e.target.closest("[data-del]");if(!b)return;
+  const id=b.dataset.del;const r=S.history.find(x=>x.transactionId===id);if(!r)return;
+  confirmAction("Hapus permanen?",`${r.harvestType} · ${r.pond.code} (${kg(r.total)} kg) akan dihapus dari riwayat dan total kolam. Tidak bisa dikembalikan.`,async()=>{
+    try {
+      await C().deleteHarvest(r);
+      await segarkanRiwayat();
+    } catch(err) {
+      console.error("SEMARfarm Panen delete:",err);
+      await segarkanRiwayat();
+      warn("saveWarn","Gagal menghapus: "+(err?.message||"Periksa koneksi dan izin akun."));
+    }
+  },"Ya, hapus permanen");
+}
+const BULAN_SINGKAT=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function tglIndo(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return String(iso||"");return `${Number(m[3])} ${BULAN_SINGKAT[Number(m[2])-1]||""} ${m[1]}`;}
+function toggleArsipBlok(nama){S.blokTutupArsip=S.blokTutupArsip||new Set();S.blokTutupArsip.has(nama)?S.blokTutupArsip.delete(nama):S.blokTutupArsip.add(nama);renderHistory();}
+function renderHistory() {
+  const host=$("historyList");if(!host)return;
+  if(!host.dataset.bound){host.dataset.bound="1";host.addEventListener("click",hapusRiwayat);host.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("[data-mode]");if(m){S.mode=m.dataset.mode;renderHistory();return;}const c=e.target.closest&&e.target.closest("[data-chip]");if(c){S.blokAktif=c.dataset.chip||null;renderHistory();return;}const b=e.target.closest&&e.target.closest("[data-blok]");if(b){toggleArsipBlok(b.dataset.blok);}});}
+  $("historyCount").textContent=`${S.history.length} transaksi`;
+  if(!S.history.length){$("historySummary").innerHTML="";host.innerHTML='<div class="empty">Belum ada riwayat panen dari SEMARfarm.</div>';return;}
+  const groups=new Map();
+  S.history.forEach(r=>{
+    if(!r?.pond)return;
+    const key=[r.pond.block,r.pond.id,r.pond.cycleId||"cycle"].join("|");
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(r);
+  });
+  const semua=S.history.filter(r=>r?.pond);
+  const tKg=semua.reduce((a,r)=>a+Number(r.total||0),0),tRp=semua.reduce((a,r)=>a+Number(r.totalRevenue||0),0);
+  $("historySummary").innerHTML=`<div><small>Transaksi</small><b>${semua.length}</b></div><div><small>Total berat</small><b>${kg(tKg)} kg</b></div><div><small>Total omzet</small><b>${rp(tRp)}</b></div>`;
+  host.replaceChildren();
+  const daftar=[...groups.values()].sort((a,b)=>String(a[0].pond.block||"").localeCompare(String(b[0].pond.block||""))||String(a[0].pond.code||"").localeCompare(String(b[0].pond.code||"")));
+  const adminView=!!(C().isOwner&&C().isOwner());
+  const isArsip=g=>g.some(x=>x.harvestType==="Panen Akhir");
+  const modeArsip=S.mode==="arsip";
+  const tampil=daftar.filter(g=>isArsip(g)===modeArsip);
+  const jumlahMode={aktif:daftar.filter(g=>!isArsip(g)).length,arsip:daftar.filter(g=>isArsip(g)).length};
+  const jumlahKolam={};for(const items of tampil){const b=String(items[0].pond.block||"-");jumlahKolam[b]=(jumlahKolam[b]||0)+1;}
+  const blokList=[...new Set(tampil.map(items=>String(items[0].pond.block||"-")))];
+  if(S.blokAktif&&!blokList.includes(S.blokAktif))S.blokAktif=null;
+  const modeChip=(nilai,teks)=>`<button class="chip${S.mode===nilai||(!S.mode&&nilai==="aktif")?" on":""}" data-mode="${nilai}">${teks}</button>`;
+  const bar0=document.createElement("div");bar0.className="block-chips";
+  bar0.innerHTML=modeChip("aktif",`Berjalan · ${jumlahMode.aktif}`)+modeChip("arsip",`Panen tersimpan · ${jumlahMode.arsip}`);
+  host.append(bar0);
+  if(!modeArsip){
+    const chip=(nilai,teks)=>`<button class="chip${(S.blokAktif||"")===nilai?" on":""}" data-chip="${esc(nilai)}">${teks}</button>`;
+    const bar=document.createElement("div");bar.className="block-chips";
+    bar.innerHTML=chip("","Semua")+blokList.map(b=>chip(b,`Blok ${esc(b)} · ${jumlahKolam[b]||0}`)).join("");
+    host.append(bar);
+  }
+  const tutupArsip=S.blokTutupArsip||new Set();
+  let blokTerakhir=null,grup=null;
+  for(const items of tampil) {
+    const namaBlok=String(items[0].pond.block||"-");
+    if(!modeArsip&&S.blokAktif&&namaBlok!==S.blokAktif)continue;
+    if(items[0].pond.block!==blokTerakhir){
+      blokTerakhir=items[0].pond.block;
+      grup=document.createElement("section");
+      grup.className="block-group"+(modeArsip&&tutupArsip.has(namaBlok)?" collapsed":"");
+      const sep=document.createElement("div");sep.className="block-sep";
+      const jumlahPanenBlok=tampil.filter(g=>String(g[0].pond.block||"-")===namaBlok).length;
+      sep.textContent=modeArsip?`${adminView?"▾ ":""}Blok ${namaBlok} · ${jumlahPanenBlok} panen tersimpan`:`Blok ${namaBlok}`;
+      if(modeArsip&&adminView){sep.dataset.blok=namaBlok;sep.setAttribute("role","button");}
+      grup.append(sep);host.append(grup);
+    }
+    const URUTAN_TAHAP={"Parsial 1":1,"Parsial 2":2,"Parsial 3":3,"Panen Akhir":4};
+    items.sort((a,b)=>(URUTAN_TAHAP[a.harvestType]||9)-(URUTAN_TAHAP[b.harvestType]||9));
+    const first=items[0],sum=items.reduce((a,r)=>({fresh:a.fresh+Number(r.fresh||0),bs:a.bs+Number(r.bs||0),total:a.total+Number(r.total||0),revenue:a.revenue+Number(r.totalRevenue||0)}),{fresh:0,bs:0,total:0,revenue:0});
+    const selesai=items.some(x=>x.harvestType==="Panen Akhir");
+    const card=document.createElement("article");card.className="hz-card";
+    const owner=adminView;
+    const steps=items.map(r=>{
+      const id=esc(r.transactionId||""),akhir=r.harvestType==="Panen Akhir";
+      return `<details class="hz-step"><summary><div class="hz-l"><div class="hz-step-name">${esc(r.harvestType)}</div><div class="hz-step-sub">${esc(tglIndo(r.date))} · ${esc(r.buyer||"Pembeli belum diisi")}</div></div><div class="hz-r"><div class="hz-step-kg">${kg(r.total)} kg</div><div class="hz-step-tag${akhir?" akhir":""}">${akhir?"PANEN AKHIR":"PARSIAL"}</div></div></summary><div class="hz-body"><div class="hz-grid"><div class="hz-cell"><small>FRESH</small><b>${kg(r.fresh)} kg</b></div><div class="hz-cell"><small>BS</small><b>${kg(r.bs)} kg</b></div><div class="hz-cell"><small>SIZE FRESH / BS</small><b>${esc(r.freshSize||"—")} / ${esc(r.bsSize||"—")}</b></div><div class="hz-cell"><small>HARGA FRESH / BS</small><b>${rp(r.freshPrice)} / ${rp(r.bsPrice)}</b></div></div><div class="hz-line">Petugas <b>${esc(r.officer||"—")}</b> · <b>${Number(r.count||0)}</b> keranjang · Omzet <b>${rp(r.totalRevenue)}</b></div>${r.koreksi&&r.koreksi.length?`<div class="hz-note">Sudah dikoreksi ${r.koreksi.length}× · alasan terakhir: ${esc(r.koreksi[r.koreksi.length-1].alasan)}</div>`:""}<div class="hz-actions"><button class="btn secondary" data-unduh="jpg" data-tx="${id}">JPG</button><button class="btn secondary" data-unduh="excel" data-tx="${id}">Excel</button><button class="btn secondary" data-unduh="word" data-tx="${id}">Word</button><button class="btn secondary" data-unduh="csv" data-tx="${id}">CSV</button>${owner?`<button class="btn secondary" data-koreksi="${id}">Koreksi berat &amp; size</button>`:""}${akhir?`<button class="btn secondary" data-edit="${id}">Edit pembeli &amp; petugas</button>`:""}</div>${owner?`<div class="hz-danger-row"><button class="btn secondary hz-danger" data-del="${id}">Hapus permanen</button></div>`:""}${akhir?'<div class="hz-note">Kolam tidak bisa diubah. Kalau salah kolam, hubungi owner.</div>':""}</div></details>`;
+    }).join("");
+    card.innerHTML=`<div class="hz-head"><div><div class="hz-blok">Kolam</div><div class="hz-title">${esc(first.pond.code)} · ${esc(first.pond.name)}</div><div class="hz-meta">Blok ${esc(first.pond.block||"-")} · ${items.length} tahap tercatat</div></div><span class="hz-pill${selesai?" done":""}">${selesai?"Selesai":"Berjalan"}</span></div>${steps}<details class="hz-total"><summary class="hz-akum-btn">Lihat rincian panen</summary><div class="hz-total-grid"><div class="hz-cell"><small>FRESH</small><b>${kg(sum.fresh)} kg</b></div><div class="hz-cell"><small>BS</small><b>${kg(sum.bs)} kg</b></div><div class="hz-cell"><small>TOTAL BERAT</small><b>${kg(sum.total)} kg</b></div><div class="hz-cell"><small>TOTAL UANG</small><b>${rp(sum.revenue)}</b></div></div></details>`;
+    grup.append(card);
+  }
+}
+function openNote() {
+  if(!S.receipt)return;
+  const markup=note(S.receipt);$("noteInline").innerHTML=markup;$("notePrint").innerHTML=markup;
+  overlay("success",false);screen("receipt");
+}
+function closeReceipt(){screen("weigh");}
+function download(name,blob) {
+  const a=document.createElement("a"),u=URL.createObjectURL(blob);
+  a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function csv(rec) {
+  const r=rec||S.receipt;if(!r)return;
+  const rows=[["Jenis","No","Berat kg","Waktu"],...r.baskets.map(b=>[b.kind,b.no,b.weight.toFixed(2),b.time]),[],["Total Fresh",r.fresh],["Total BS",r.bs],["Total Berat",r.total],["Harga Fresh",r.freshPrice],["Persen BS",r.bsPercent],["Harga BS",r.bsPrice],["Total Omzet",r.totalRevenue]];
+  download("Nota-Panen.csv",new Blob(["\ufeff"+rows.map(x=>x.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+}
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files,mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"){
+  const enc=new TextEncoder(),parts=[],central=[];let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name),data=f.data,crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    parts.push(new Uint8Array(lh.buffer),name,data);
+    const cd=new DataView(new ArrayBuffer(46));
+    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,0,true);cd.setUint16(12,0,true);cd.setUint16(14,0x21,true);cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);cd.setUint16(28,name.length,true);cd.setUint32(42,offset,true);
+    central.push(new Uint8Array(cd.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((n,x)=>n+x.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:mime});
+}
+const xmlEsc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+function xlsxBlob(rows){
+  const col=i=>String.fromCharCode(65+i);
+  const sheetRows=rows.map((cells,ri)=>{
+    const cs=cells.map((v,ci)=>{
+      const ref=col(ci)+(ri+1);
+      if(v===""||v==null) return "";
+      if(typeof v==="number") return `<c r="${ref}"><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+    }).join("");
+    return `<row r="${ri+1}">${cs}</row>`;
+  }).join("");
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const enc=new TextEncoder();
+  return zipStore([
+    {name:"[Content_Types].xml",data:enc.encode(X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>')},
+    {name:"_rels/.rels",data:enc.encode(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')},
+    {name:"xl/workbook.xml",data:enc.encode(X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Nota" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+    {name:"xl/_rels/workbook.xml.rels",data:enc.encode(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
+    {name:"xl/styles.xml",data:enc.encode(X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>')},
+    {name:"xl/worksheets/sheet1.xml",data:enc.encode(X+`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`)}
+  ]);
+}
+function docxBlob(rows){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const [title,...rest]=rows;
+  const cols=Math.max(4,...rest.map(r=>r.length));
+  const cell=v=>`<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr><w:p>${v==null||v===""?"":`<w:r><w:t xml:space="preserve">${xmlEsc(v)}</w:t></w:r>`}</w:p></w:tc>`;
+  const tblRows=rest.map(r=>`<w:tr>${Array.from({length:cols},(_,i)=>cell(r[i])).join("")}</w:tr>`).join("");
+  const border=k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`;
+  const tbl=`<w:tbl><w:tblPr><w:tblW w:w="${cols*2400}" w:type="dxa"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(border).join("")}</w:tblBorders></w:tblPr><w:tblGrid>${Array.from({length:cols},()=>'<w:gridCol w:w="2400"/>').join("")}</w:tblGrid>${tblRows}</w:tbl>`;
+  const titleText=Array.isArray(title)?title[0]:"";
+  const body=`<w:body><w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">${xmlEsc(titleText)}</w:t></w:r></w:p>${tbl}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body>`;
+  const enc=new TextEncoder();
+  return zipStore([
+    {name:"[Content_Types].xml",data:enc.encode(X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')},
+    {name:"_rels/.rels",data:enc.encode(X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
+    {name:"word/document.xml",data:enc.encode(`${X}<w:document ${W}>${body}</w:document>`)}
+  ],"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+function notaRows(r){
+  const rows=[
+    [`NOTA PANEN ${r.harvestType} - ${r.status}`],
+    [`Kolam`,`${r.pond.code} ${r.pond.name}`],
+    [`Tanggal`,r.date||""],
+    [`Pembeli`,r.buyer||"—"],
+    [`Petugas`,r.officer||"—"],
+    [],
+    ["Jenis","No","Berat (kg)","Waktu"],
+    ...r.baskets.map(b=>[b.kind,Number(b.no)||b.no,Number(b.weight)||0,b.time||""]),
+    [],
+    ["Total Fresh (kg)",Number(r.fresh)||0],
+    ["Total BS (kg)",Number(r.bs)||0],
+    ["Total Berat (kg)",Number(r.total)||0],
+    ["Harga Fresh (Rp)",Number(r.freshPrice)||0],
+    ["Persen BS (%)",Number(r.bsPercent)||0],
+    ["Harga BS (Rp)",Number(r.bsPrice)||0],
+    ["Total Omzet (Rp)",Number(r.totalRevenue)||0]
+  ];
+  return rows;
+}
+function notaJpgBlob(r){
+  const W=720,P=36,SC=2,CHAR="#1b1f24",ORANYE="#f08c3a",ABU="#6b7280",TEKS="#111827";
+  const fresh=r.baskets.filter(x=>x.kind==="Fresh"),bs=r.baskets.filter(x=>x.kind==="BS");
+  const rowH=30,n=Math.max(fresh.length,bs.length,1);
+  const yList=370,yTot=yList+n*rowH+24,H=yTot+34+7*rowH+30;
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  canvas.width=W*SC;canvas.height=H*SC;ctx.scale(SC,SC);
+  const fit=(t,max)=>{let x=String(t??"");while(x.length>1&&ctx.measureText(x).width>max)x=x.slice(0,-1);return x===String(t??"")?x:x.slice(0,-1)+"…";};
+  // latar dan header
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=CHAR;ctx.fillRect(0,0,W,112);
+  ctx.textBaseline="alphabetic";
+  ctx.fillStyle=ORANYE;ctx.font="bold 28px Arial";ctx.fillText("NOTA PANEN",P,52);
+  ctx.fillStyle="#e5e7eb";ctx.font="16px Arial";ctx.fillText(fit(`${r.harvestType||""} · ${r.status||""}`,W-2*P),P,82);
+  // info
+  const info=[["Kolam",`${r.pond?.code||""} ${r.pond?.name||""}`.trim()],["Tanggal",tglIndo(r.date)],["Pembeli",r.buyer||"—"],["Petugas",r.officer||"—"]];
+  ctx.font="16px Arial";
+  info.forEach(([k,v],i)=>{const y=150+i*34;ctx.fillStyle=ABU;ctx.font="15px Arial";ctx.fillText(k,P,y);ctx.fillStyle=TEKS;ctx.font="bold 16px Arial";ctx.fillText(fit(v,W-2*P-130),P+130,y);});
+  // garis + judul kolom
+  const colR=W/2+12;
+  ctx.strokeStyle="#e5e7eb";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P,300);ctx.lineTo(W-P,300);ctx.stroke();
+  ctx.fillStyle=CHAR;ctx.font="bold 15px Arial";ctx.fillText("FRESH",P,334);ctx.fillText("BS",colR,334);
+  ctx.beginPath();ctx.moveTo(P,344);ctx.lineTo(W/2-12,344);ctx.moveTo(colR,344);ctx.lineTo(W-P,344);ctx.stroke();
+  // daftar basket
+  ctx.font="16px Arial";ctx.fillStyle=TEKS;
+  for(let i=0;i<n;i++){
+    const y=yList+i*rowH;
+    if(fresh[i])ctx.fillText(`${i+1}. ${kg(fresh[i].weight)} kg`,P,y);
+    if(bs[i])ctx.fillText(`${i+1}. ${kg(bs[i].weight)} kg`,colR,y);
+  }
+  // total
+  ctx.beginPath();ctx.moveTo(P,yTot-14);ctx.lineTo(W-P,yTot-14);ctx.stroke();
+  const tot=[["Total Fresh",`${kg(r.fresh)} kg`],["Total BS",`${kg(r.bs)} kg`],["Total berat",`${kg(r.total)} kg`],["Harga Fresh",rp(r.freshPrice)],["Persen BS",`${Number(r.bsPercent||0)}%`],["Harga BS",rp(r.bsPrice)],["TOTAL OMZET",rp(r.totalRevenue)]];
+  tot.forEach(([k,v],i)=>{
+    const y=yTot+34+i*rowH,last=i===tot.length-1;
+    ctx.textAlign="left";ctx.fillStyle=last?CHAR:ABU;ctx.font=last?"bold 17px Arial":"15px Arial";ctx.fillText(k,P,y);
+    ctx.textAlign="right";ctx.fillStyle=last?ORANYE:TEKS;ctx.font=last?"bold 17px Arial":"bold 15px Arial";ctx.fillText(v,W-P,y);
+  });
+  ctx.textAlign="left";
+  return new Promise(res=>canvas.toBlob(res,"image/jpeg",.94));
+}
+function exportFile(kind,rec) {
+  const r=rec||S.receipt;if(!r)return;
+  if(kind==="csv")return csv(r);
+  if(kind==="jpg") return notaJpgBlob(r).then(b=>{if(b)download("Nota-Panen.jpg",b);});
+  if(kind==="excel")return download("Nota-Panen.xlsx",xlsxBlob(notaRows(r)));
+  download("Nota-Panen.docx",docxBlob(notaRows(r)));
+}
+async function share() {
+  const r=S.receipt;if(!r)return;
+  const message=`NOTA PANEN ${r.harvestType} (${r.status})\nKolam: ${r.pond.code} ${r.pond.name}\nTanggal: ${r.date}\nPembeli: ${r.buyer||"—"}\nFresh: ${kg(r.fresh)} kg\nBS: ${kg(r.bs)} kg\nTotal: ${kg(r.total)} kg\nOmzet: ${rp(r.totalRevenue)}`;
+  if(navigator.share){try{await navigator.share({title:"Nota Panen SEMARfarm",text:message});return;}catch(err){if(err?.name==="AbortError")return;}}
+  window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+
+$("continueBtn").onclick=start;
+$("backStart").onclick=()=>screen("start");
+$("openHistory").onclick=()=>{renderHistory();screen("history");};
+$("backHistory").onclick=()=>screen("start");
+document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{if(S.busy)return;S.kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>x.classList.toggle("active",x===b));});
+$("weighBtn").onclick=weigh;
+$("weight").addEventListener("focus",e=>{const el=e.target;setTimeout(()=>{try{el.select()}catch(_){}},0)});
+["freshPrice","bsPercent"].forEach(id=>$(id).addEventListener("input",calc));
+["freshSize","bsSize"].forEach(id=>$(id).addEventListener("input",()=>draft.put()));
+document.querySelectorAll("[data-kind]").forEach(b=>b.addEventListener("click",()=>draft.put()));
+$("resumeDraft").onclick=resumeDraft;
+$("discardDraft").onclick=()=>confirmAction("Buang timbangan?","Timbangan yang belum disimpan akan dihapus permanen.",()=>{draft.clear();showDraft();},"Ya, buang");
+$("savePartial").onclick=()=>save("Parsial");
+$("saveFinal").onclick=()=>save("Selesai");
+function syncSaveButtons() {
+  const jenis=$("harvestType").value,akhir=jenis==="Panen Akhir";
+  $("savePartial").disabled=!jenis||akhir;
+  $("saveFinal").disabled=!jenis||!akhir;
+}
+$("harvestType").addEventListener("change",syncSaveButtons);
+syncSaveButtons();
+$("cancelConfirm").onclick=()=>overlay("confirm",false);
+$("yesConfirm").onclick=()=>{const fn=S.confirm;S.confirm=null;overlay("confirm",false);if(fn)fn();};
+$("seeReceipt").onclick=openNote;
+$("successClose").onclick=()=>{overlay("success",false);screen("start");};
+$("backReceipt").onclick=closeReceipt;
+$("finish").onclick=()=>screen("start");
+$("remind").onclick=()=>{if(S.pond&&S.baskets.length)screen("weigh");else resumeDraft();};
+updateReminder();
+document.querySelectorAll("#bnav button").forEach(b=>b.onclick=()=>{
+  const t=b.dataset.nav;
+  if(t==="history"){renderHistory();screen("history");}
+  else if(t==="weigh"){screen(S.pond?"weigh":"start");}
+  else{
+    const unsaved=S.baskets&&S.baskets.length>0;
+    confirmAction("Kembali ke beranda?",unsaved?"Ada "+S.baskets.length+" keranjang yang belum disimpan. Timbangan tersimpan sebagai draft dan bisa dilanjutkan nanti.":"Anda akan keluar dari Timbang Panen dan kembali ke beranda SEMARfarm.",()=>{try{parent.closePanenService()}catch(e){}},"Ya, ke beranda");
+  }
+});
+document.body.dataset.screen="start";
+$("closeNote").onclick=closeReceipt;
+document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>exportFile(b.dataset.export));
+$("share").onclick=share;$("share2").onclick=share;
+
+init();
+})();</script>
+</body></html>
