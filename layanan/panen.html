@@ -690,9 +690,10 @@ function weigh() {
   function tick(now) {
     const p=Math.min(100,Math.floor((now-started)/20));
     $("percent").textContent=p+"%";$("bar").style.width=p+"%";
-    if(p<100){requestAnimationFrame(tick);return;}
+    if(p<100){setTimeout(()=>tick(performance.now()),16);return;}
     S.baskets.push({kind:S.kind,weight:Math.round(w*100)/100,time:time()});
-    render();calc();S.busy=false;$("weighBtn").disabled=false;$("weighBtn").classList.remove("busy");
+    S.busy=false;$("weighBtn").disabled=false;$("weighBtn").classList.remove("busy");
+    try{render();calc();}catch(err){console.error("SEMARfarm Panen render:",err);}
     $("weighText").textContent="TIMBANG";$("process").textContent="Timbang berhasil";
     $("weighNotice").textContent=`${S.kind} ${kg(w)} kg berhasil ditambahkan.`;$("weighNotice").classList.add("show");
     $("weight").value="30";setTimeout(()=>{$("bar").style.width="0%";},500);
